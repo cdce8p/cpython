@@ -147,6 +147,11 @@ Node classes
     The :meth:`~object.__repr__` output of :class:`~ast.AST` nodes includes
     the values of the node fields.
 
+.. versionchanged:: next
+
+   Changed :class:`ast.MatchClass` ``kwd_attrs`` to list of :class:`astName`
+   from list of strings.
+
 .. deprecated-removed:: 3.8 3.14
 
    Previous versions of Python provided the AST classes :class:`!ast.Num`,
@@ -1770,9 +1775,9 @@ Pattern matching
                             pattern=MatchClass(
                                 cls=Name(id='Point3D'),
                                 kwd_attrs=[
-                                    'x',
-                                    'y',
-                                    'z'],
+                                    Name(id='x'),
+                                    Name(id='y'),
+                                    Name(id='z')],
                                 kwd_patterns=[
                                     MatchValue(
                                         value=Constant(value=0)),

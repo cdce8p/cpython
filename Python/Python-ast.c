@@ -1214,7 +1214,7 @@ add_ast_annotations(struct ast_state *state)
         {offsetof(struct ast_state, patterns),
          offsetof(struct ast_state, pattern_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, kwd_attrs),
-         0, FIELD_SEQUENCE | FIELD_BUILTIN},
+         offsetof(struct ast_state, expr_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, kwd_patterns),
          offsetof(struct ast_state, pattern_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, name),
@@ -3102,7 +3102,7 @@ init_types(void *arg)
         "        | MatchSingleton(constant value)\n"
         "        | MatchSequence(pattern* patterns)\n"
         "        | MatchMapping(expr* keys, pattern* patterns, identifier? rest)\n"
-        "        | MatchClass(expr cls, pattern* patterns, identifier* kwd_attrs, pattern* kwd_patterns)\n"
+        "        | MatchClass(expr cls, pattern* patterns, expr* kwd_attrs, pattern* kwd_patterns)\n"
         "        | MatchStar(identifier? name)\n"
         "        | MatchAs(pattern? pattern, identifier? name)\n"
         "        | MatchOr(pattern* patterns)");
@@ -3135,7 +3135,7 @@ init_types(void *arg)
     state->MatchClass_type = make_type(state, "MatchClass",
                                        state->pattern_type, MatchClass_fields,
                                        4,
-        "MatchClass(expr cls, pattern* patterns, identifier* kwd_attrs, pattern* kwd_patterns)");
+        "MatchClass(expr cls, pattern* patterns, expr* kwd_attrs, pattern* kwd_patterns)");
     if (!state->MatchClass_type) return -1;
     state->MatchStar_type = make_type(state, "MatchStar", state->pattern_type,
                                       MatchStar_fields, 1,
@@ -4948,8 +4948,8 @@ _PyAST_MatchMapping(asdl_expr_seq * keys, asdl_pattern_seq * patterns,
 }
 
 pattern_ty
-_PyAST_MatchClass(expr_ty cls, asdl_pattern_seq * patterns, asdl_identifier_seq
-                  * kwd_attrs, asdl_pattern_seq * kwd_patterns, int lineno, int
+_PyAST_MatchClass(expr_ty cls, asdl_pattern_seq * patterns, asdl_expr_seq *
+                  kwd_attrs, asdl_pattern_seq * kwd_patterns, int lineno, int
                   col_offset, int end_lineno, int end_col_offset, PyArena
                   *arena)
 {
@@ -6910,7 +6910,7 @@ ast2obj_pattern(struct ast_state *state, void* _o)
             goto failed;
         Py_DECREF(value);
         value = ast2obj_list(state, (asdl_seq*)o->v.MatchClass.kwd_attrs,
-                             ast2obj_identifier);
+                             ast2obj_expr);
         if (!value) goto failed;
         if (PyObject_SetAttr(result, state->kwd_attrs, value) == -1)
             goto failed;
@@ -13722,7 +13722,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
     if (isinstance) {
         expr_ty cls;
         asdl_pattern_seq* patterns;
-        asdl_identifier_seq* kwd_attrs;
+        asdl_expr_seq* kwd_attrs;
         asdl_pattern_seq* kwd_patterns;
 
         if (PyObject_GetOptionalAttr(obj, state->cls, &tmp) < 0) {
@@ -13798,15 +13798,15 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
                 goto failed;
             }
             len = PyList_GET_SIZE(tmp);
-            kwd_attrs = _Py_asdl_identifier_seq_new(len, arena);
+            kwd_attrs = _Py_asdl_expr_seq_new(len, arena);
             if (kwd_attrs == NULL) goto failed;
             for (i = 0; i < len; i++) {
-                identifier val;
+                expr_ty val;
                 PyObject *tmp2 = Py_NewRef(PyList_GET_ITEM(tmp, i));
                 if (_Py_EnterRecursiveCall(" while traversing 'MatchClass' node")) {
                     goto failed;
                 }
-                res = obj2ast_identifier(state, tmp2, &val, "kwd_attrs", arena);
+                res = obj2ast_expr(state, tmp2, &val, "kwd_attrs", arena);
                 _Py_LeaveRecursiveCall();
                 Py_DECREF(tmp2);
                 if (res != 0) goto failed;

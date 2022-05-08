@@ -2730,7 +2730,7 @@ class ASTValidatorTests(unittest.TestCase):
         ast.MatchClass(
             name_carter,
             patterns=[],
-            kwd_attrs=['True'],
+            kwd_attrs=[ast.Name('True', ast.Load())],
             kwd_patterns=[pattern_1]
         ),
         ast.MatchClass(
@@ -2760,7 +2760,7 @@ class ASTValidatorTests(unittest.TestCase):
         ast.MatchClass(
             constant_true,  # invalid name
             patterns=[],
-            kwd_attrs=['True'],
+            kwd_attrs=[ast.Name('True', ast.Load())],
             kwd_patterns=[pattern_1]
         ),
         ast.MatchSequence(
