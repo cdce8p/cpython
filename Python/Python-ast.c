@@ -1208,7 +1208,7 @@ add_ast_annotations(struct ast_state *state)
         {offsetof(struct ast_state, patterns),
          offsetof(struct ast_state, pattern_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, rest),
-         0, FIELD_OPTIONAL | FIELD_BUILTIN},
+         offsetof(struct ast_state, expr_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, cls),
          offsetof(struct ast_state, expr_type), 0},
         {offsetof(struct ast_state, patterns),
@@ -1218,11 +1218,11 @@ add_ast_annotations(struct ast_state *state)
         {offsetof(struct ast_state, kwd_patterns),
          offsetof(struct ast_state, pattern_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, name),
-         0, FIELD_OPTIONAL | FIELD_BUILTIN},
+         offsetof(struct ast_state, expr_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, pattern),
          offsetof(struct ast_state, pattern_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, name),
-         0, FIELD_OPTIONAL | FIELD_BUILTIN},
+         offsetof(struct ast_state, expr_type), FIELD_OPTIONAL},
         {offsetof(struct ast_state, patterns),
          offsetof(struct ast_state, pattern_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, lineno),
@@ -3101,10 +3101,10 @@ init_types(void *arg)
         "pattern = MatchValue(expr value)\n"
         "        | MatchSingleton(constant value)\n"
         "        | MatchSequence(pattern* patterns)\n"
-        "        | MatchMapping(expr* keys, pattern* patterns, identifier? rest)\n"
+        "        | MatchMapping(expr* keys, pattern* patterns, expr? rest)\n"
         "        | MatchClass(expr cls, pattern* patterns, identifier* kwd_attrs, pattern* kwd_patterns)\n"
-        "        | MatchStar(identifier? name)\n"
-        "        | MatchAs(pattern? pattern, identifier? name)\n"
+        "        | MatchStar(expr? name)\n"
+        "        | MatchAs(pattern? pattern, expr? name)\n"
         "        | MatchOr(pattern* patterns)");
     if (!state->pattern_type) return -1;
     if (add_attributes(state, state->pattern_type, pattern_attributes, 4) < 0)
@@ -3128,7 +3128,7 @@ init_types(void *arg)
     state->MatchMapping_type = make_type(state, "MatchMapping",
                                          state->pattern_type,
                                          MatchMapping_fields, 3,
-        "MatchMapping(expr* keys, pattern* patterns, identifier? rest)");
+        "MatchMapping(expr* keys, pattern* patterns, expr? rest)");
     if (!state->MatchMapping_type) return -1;
     if (PyObject_SetAttr(state->MatchMapping_type, state->rest, Py_None) == -1)
         return -1;
@@ -3139,13 +3139,13 @@ init_types(void *arg)
     if (!state->MatchClass_type) return -1;
     state->MatchStar_type = make_type(state, "MatchStar", state->pattern_type,
                                       MatchStar_fields, 1,
-        "MatchStar(identifier? name)");
+        "MatchStar(expr? name)");
     if (!state->MatchStar_type) return -1;
     if (PyObject_SetAttr(state->MatchStar_type, state->name, Py_None) == -1)
         return -1;
     state->MatchAs_type = make_type(state, "MatchAs", state->pattern_type,
                                     MatchAs_fields, 2,
-        "MatchAs(pattern? pattern, identifier? name)");
+        "MatchAs(pattern? pattern, expr? name)");
     if (!state->MatchAs_type) return -1;
     if (PyObject_SetAttr(state->MatchAs_type, state->pattern, Py_None) == -1)
         return -1;
@@ -4928,9 +4928,9 @@ _PyAST_MatchSequence(asdl_pattern_seq * patterns, int lineno, int col_offset,
 }
 
 pattern_ty
-_PyAST_MatchMapping(asdl_expr_seq * keys, asdl_pattern_seq * patterns,
-                    identifier rest, int lineno, int col_offset, int
-                    end_lineno, int end_col_offset, PyArena *arena)
+_PyAST_MatchMapping(asdl_expr_seq * keys, asdl_pattern_seq * patterns, expr_ty
+                    rest, int lineno, int col_offset, int end_lineno, int
+                    end_col_offset, PyArena *arena)
 {
     pattern_ty p;
     p = (pattern_ty)_PyArena_Malloc(arena, sizeof(*p));
@@ -4975,8 +4975,8 @@ _PyAST_MatchClass(expr_ty cls, asdl_pattern_seq * patterns, asdl_identifier_seq
 }
 
 pattern_ty
-_PyAST_MatchStar(identifier name, int lineno, int col_offset, int end_lineno,
-                 int end_col_offset, PyArena *arena)
+_PyAST_MatchStar(expr_ty name, int lineno, int col_offset, int end_lineno, int
+                 end_col_offset, PyArena *arena)
 {
     pattern_ty p;
     p = (pattern_ty)_PyArena_Malloc(arena, sizeof(*p));
@@ -4992,7 +4992,7 @@ _PyAST_MatchStar(identifier name, int lineno, int col_offset, int end_lineno,
 }
 
 pattern_ty
-_PyAST_MatchAs(pattern_ty pattern, identifier name, int lineno, int col_offset,
+_PyAST_MatchAs(pattern_ty pattern, expr_ty name, int lineno, int col_offset,
                int end_lineno, int end_col_offset, PyArena *arena)
 {
     pattern_ty p;
@@ -6888,7 +6888,7 @@ ast2obj_pattern(struct ast_state *state, void* _o)
         if (PyObject_SetAttr(result, state->patterns, value) == -1)
             goto failed;
         Py_DECREF(value);
-        value = ast2obj_identifier(state, o->v.MatchMapping.rest);
+        value = ast2obj_expr(state, o->v.MatchMapping.rest);
         if (!value) goto failed;
         if (PyObject_SetAttr(result, state->rest, value) == -1)
             goto failed;
@@ -6926,7 +6926,7 @@ ast2obj_pattern(struct ast_state *state, void* _o)
         tp = (PyTypeObject *)state->MatchStar_type;
         result = PyType_GenericNew(tp, NULL, NULL);
         if (!result) goto failed;
-        value = ast2obj_identifier(state, o->v.MatchStar.name);
+        value = ast2obj_expr(state, o->v.MatchStar.name);
         if (!value) goto failed;
         if (PyObject_SetAttr(result, state->name, value) == -1)
             goto failed;
@@ -6941,7 +6941,7 @@ ast2obj_pattern(struct ast_state *state, void* _o)
         if (PyObject_SetAttr(result, state->pattern, value) == -1)
             goto failed;
         Py_DECREF(value);
-        value = ast2obj_identifier(state, o->v.MatchAs.name);
+        value = ast2obj_expr(state, o->v.MatchAs.name);
         if (!value) goto failed;
         if (PyObject_SetAttr(result, state->name, value) == -1)
             goto failed;
@@ -13614,7 +13614,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
     if (isinstance) {
         asdl_expr_seq* keys;
         asdl_pattern_seq* patterns;
-        identifier rest;
+        expr_ty rest;
 
         if (PyObject_GetOptionalAttr(obj, state->keys, &tmp) < 0) {
             return -1;
@@ -13704,7 +13704,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
             if (_Py_EnterRecursiveCall(" while traversing 'MatchMapping' node")) {
                 goto failed;
             }
-            res = obj2ast_identifier(state, tmp, &rest, "rest", arena);
+            res = obj2ast_expr(state, tmp, &rest, "rest", arena);
             _Py_LeaveRecursiveCall();
             if (res != 0) goto failed;
             Py_CLEAR(tmp);
@@ -13868,7 +13868,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
         return -1;
     }
     if (isinstance) {
-        identifier name;
+        expr_ty name;
 
         if (PyObject_GetOptionalAttr(obj, state->name, &tmp) < 0) {
             return -1;
@@ -13882,7 +13882,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
             if (_Py_EnterRecursiveCall(" while traversing 'MatchStar' node")) {
                 goto failed;
             }
-            res = obj2ast_identifier(state, tmp, &name, "name", arena);
+            res = obj2ast_expr(state, tmp, &name, "name", arena);
             _Py_LeaveRecursiveCall();
             if (res != 0) goto failed;
             Py_CLEAR(tmp);
@@ -13899,7 +13899,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
     }
     if (isinstance) {
         pattern_ty pattern;
-        identifier name;
+        expr_ty name;
 
         if (PyObject_GetOptionalAttr(obj, state->pattern, &tmp) < 0) {
             return -1;
@@ -13930,7 +13930,7 @@ obj2ast_pattern(struct ast_state *state, PyObject* obj, pattern_ty* out, const
             if (_Py_EnterRecursiveCall(" while traversing 'MatchAs' node")) {
                 goto failed;
             }
-            res = obj2ast_identifier(state, tmp, &name, "name", arena);
+            res = obj2ast_expr(state, tmp, &name, "name", arena);
             _Py_LeaveRecursiveCall();
             if (res != 0) goto failed;
             Py_CLEAR(tmp);
