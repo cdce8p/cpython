@@ -1987,6 +1987,7 @@ class Helper:
         'from': 'import',
         'global': ('global', 'nonlocal NAMESPACES'),
         'if': ('if', 'TRUTHVALUE match'),
+        # 'if_break': ('if_break', 'while for'),  # TODO
         'import': ('import', 'MODULES'),
         'in': ('in', 'SEQUENCEMETHODS'),
         'is': 'COMPARISON',
