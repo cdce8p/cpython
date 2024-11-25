@@ -65,6 +65,7 @@ _PYDOC_TOPIC_LABELS: Sequence[str] = sorted({
     "id-classes",
     "identifiers",
     "if",
+    # "if_break",  # TODO
     "imaginary",
     "import",
     "in",
