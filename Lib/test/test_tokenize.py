@@ -1887,6 +1887,7 @@ class TestTokenize(TestCase):
         self.assertExactTypeEqual('->', token.RARROW)
         self.assertExactTypeEqual('@', token.AT)
         self.assertExactTypeEqual('@=', token.ATEQUAL)
+        self.assertExactTypeEqual('?', token.QUESTION)
         self.assertExactTypeEqual('??', token.COALESCE)
 
         self.assertExactTypeEqual('a**2+b**2==c**2',
