@@ -2063,6 +2063,252 @@ class GrammarTests(unittest.TestCase):
 
         self.assertEqual(test2(), "")
 
+    def test_none_aware_attribute_access(self):
+        class A:
+            b = None
+            c = 1
+            d = [3, 4]
+            def func_a(self): return "Hello"
+
+        class B:
+            a = A()
+            b = None
+            c = 2
+            d = [1, 2]
+            def func_b(self): return "World"
+            def func_c(self, x):
+                return [1, x]
+
+        class C:
+            def func(self, value):
+                return value
+
+        def func(x):
+            return [1, x]
+
+        k = None
+        l = B()
+        m = C()
+
+        # Attribute
+        self.assertEqual(k?.a, None)
+        self.assertEqual(k?  .a, None)
+        self.assertEqual(k?.a.c, None)
+        self.assertEqual(l?.c, 2)
+        self.assertEqual(l?.a.c, 1)
+        self.assertEqual(l.a?.c, 1)
+        self.assertEqual(l?.a?.c, 1)
+        self.assertEqual(l.b?.c, None)
+        self.assertEqual(l?.b?.c, None)
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'a'"):
+            k.a?.c
+        with self.assertRaisesRegex(AttributeError, "'B' object has no attribute 'x'"):
+            l?.x
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'x'"):
+            l?.a.x
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'x'"):
+            l.a?.x
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'x'"):
+            l?.a?.x
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+            l?.b.c
+
+        # Subscript
+        self.assertEqual(k?.d[0], None)
+        self.assertEqual(k?.a.d[0], None)
+        self.assertEqual(l?.d[0], 1)
+        self.assertEqual(l?.a.d[0], 3)
+        self.assertEqual(l.a?.d[0], 3)
+        self.assertEqual(l?.a?.d[0], 3)
+        self.assertEqual(l.b?.b[0], None)
+        self.assertEqual(l?.b?.b[0], None)
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            l?.b[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            l?.c[0]
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            l?.a.b[0]
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            l.a?.b[0]
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            l?.a?.b[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            l?.a.c[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            l.a?.c[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            l?.a?.c[0]
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+            l?.b.c[0]
+
+        # Call
+        self.assertEqual(k?.func_b(), None)
+        self.assertEqual(k?.a.func_a(), None)
+        self.assertEqual(l?.func_b(), "World")
+        self.assertEqual(l?.a.func_a(), "Hello")
+        self.assertEqual(l.a?.func_a(), "Hello")
+        self.assertEqual(l?.a?.func_a(), "Hello")
+        self.assertEqual(l.b?.func_a(), None)
+        self.assertEqual(l?.b?.func_a(), None)
+        with self.assertRaisesRegex(AttributeError, "'B' object has no attribute 'func_x'"):
+            l?.func_x()
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'func_x'"):
+            l?.a.func_x()
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'func_x'"):
+            l.a?.func_x()
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'func_x'"):
+            l?.a?.func_x()
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'func_x'"):
+            l?.b.func_x()
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not callable"):
+            l?.b()
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not callable"):
+            l?.a.b()
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not callable"):
+            l?.a?.b()
+        self.assertEqual(m.func(k?.c), None)
+        self.assertEqual(m.func(l?.c), 2)
+
+        # Chain
+        self.assertEqual(k?.a.b[0].func().a.c, None)
+        self.assertEqual(l?.a.b?.func().a.b[0].c.func_x(), None)
+
+        # Groups
+        self.assertEqual((l?.a or k).c, 1)
+        self.assertEqual((k or l?.a).c, 1)
+        self.assertEqual((k?.a or l?.a).c, 1)
+        self.assertEqual((k?.a or l?.a).c.is_integer(), True)
+        self.assertEqual((k?.a.b or l.a).d[0], 3)
+        self.assertEqual((k?.a.b or l.a).func_a(), "Hello")
+        self.assertEqual((k?.a or k)?.c.d, None)
+        self.assertEqual((k?.a or k)?.c.d(), None)
+        self.assertEqual((k?.a or k)?.c.d[0], None)
+        self.assertEqual((k?.a or k)?.c.func(), None)
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+            (k?.a).c
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            (k?.a)[0]
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'func_a'"):
+            (k?.a).func_a()
+
+        # Assignments
+        (l?.a).c = 2
+        self.assertEqual(l.a.c, 2)
+
+    def test_none_aware_subscript(self):
+        class A:
+            b = None
+            c = 1
+            d = [3, 4]
+            def func_a(self): return "Hello"
+
+        class B:
+            a = A()
+            b = None
+            c = 2
+            d = [1, 2]
+            def func_b(self): return "World"
+
+        class C:
+            def func(self, value):
+                return value
+
+        k = None
+        l = [B()]
+        m = C()
+
+        self.assertEqual(k?[0], None)
+        self.assertEqual(k?  [0], None)
+        self.assertEqual(k?[0].c, None)
+        self.assertEqual(l?[0].c, 2)
+        self.assertEqual(l?[0].a.c, 1)
+        self.assertEqual(l[0].d?[0], 1)
+        self.assertEqual(l[0].b?[0], None)
+        self.assertEqual(l[0].b?[0].c, None)
+        with self.assertRaisesRegex(IndexError, "list index out of range"):
+            l?[1]
+        with self.assertRaisesRegex(IndexError, "list index out of range"):
+            l[0].d?[2]
+        self.assertEqual(m.func(k?[0].c), None)
+        self.assertEqual(m.func(l?[0].c), 2)
+
+        # Groups
+        self.assertEqual((l?[0] or k).c, 2)
+        self.assertEqual((k or l?[0]).c, 2)
+        self.assertEqual((k?[0] or l?[0]).c, 2)
+        self.assertEqual((k?[0].a.func() or l?[0]).c, 2)
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+            (k?[0]).c
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+            (k?[0])[0]
+        with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'func_a'"):
+            (k?[0]).func_a()
+
+        # Assignments
+        (l?[0].a).c = 2
+        self.assertEqual(l[0].a.c, 2)
+
+        # No SyntaxWarning for none-aware subscript with literal 'None' value
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always', SyntaxWarning)
+            compile("None?[a]", '<testcase>', 'exec')
+        self.assertEqual(w, [])
+
+    def test_none_aware_combined(self):
+        class B:
+            b = None
+            c = 2
+            d = [1, 2]
+            def func_b(self): return "World"
+            def func_c(self, x):
+                return [1, x]
+
+        def func_1(x):
+            return [1, x]
+
+        d = [0]
+        def func_2(x):
+            nonlocal d
+            d.append(x)
+            return d
+
+        k = None
+        l = B()
+
+        self.assertEqual(k?.func_c(k?.c)[k?.c: 2], None)
+        self.assertEqual(k?.func_c(k?.c)[k?.c: 2][0], None)
+        self.assertEqual(l?.func_c(k?.c)[k?.c: 2], [1, None])
+        self.assertEqual(l?.func_c(k?.c)[k?.c: 2][0], 1)
+        self.assertEqual(l?.func_c(k?.c)[l?.c: 2], [])
+        self.assertEqual(l?.func_c(l?.c)[k?.c: 2], [1, 2])
+        self.assertEqual(l?.func_c(l?.c)[k?.c: 2][0], 1)
+        self.assertEqual(l?.func_c(l?.c)[l?.c: 2], [])
+        self.assertEqual(k?.func_c(k?.c)?[k?.c: 2], None)
+        self.assertEqual(l?.func_c(k?.c)?[k?.c: 2], [1, None])
+        self.assertEqual(l?.func_c(k?.c)?[k?.c: 2][0], 1)
+        self.assertEqual(l?.func_c(k?.c)?[l?.c: 2], [])
+        self.assertEqual(l?.func_c(l?.c)?[k?.c: 2], [1, 2])
+        self.assertEqual(l?.func_c(l?.c)?[k?.c: 2][0], 1)
+        self.assertEqual(l?.func_c(l?.c)?[l?.c: 2], [])
+        self.assertEqual(func_1(k?.c)[k?.c: 2], [1, None])
+        self.assertEqual(func_1(k?.c)[k?.c: 2][0], 1)
+        self.assertEqual(func_1(k?.c)[l?.c: 2], [])
+        self.assertEqual(func_1(l?.c)[k?.c: 2], [1, 2])
+        self.assertEqual(func_1(l?.c)[k?.c: 2][0], 1)
+
+        self.assertEqual([1, k?.c, k]?[2], None)
+        self.assertEqual([1, k?.c, l]?[2].c, 2)
+        self.assertEqual((1, k?.c, k)?[2], None)
+        self.assertEqual((1, k?.c, l)?[2].c, 2)
+        self.assertEqual([x for x in (1, k?.c, k)]?[2], None)
+        self.assertEqual([x for x in (1, k?.c, l)]?[2].c, 2)
+
+        # Assignments
+        func_2(k?.c)[0] = 1
+        self.assertEqual(d, [1, None])
+        func_2(l?.c)[0] = 2
+        self.assertEqual(d, [2, None, 2])
+
     def test_none_coalescing_operator(self):
         class A:
             v1 = "Hello"
