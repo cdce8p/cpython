@@ -2023,6 +2023,8 @@ class Helper:
         '**': 'POWER',
         ',': 'TUPLES LISTS FUNCTIONS',
         '.': 'ATTRIBUTES FLOAT MODULES OBJECTS',
+        '?.': 'NONEAWAREATTRIBUTES ATTRIBUTES',
+        '?[': 'NONEAWARESUBSCRIPTS SUBSCRIPTS',
         '...': 'ELLIPSIS',
         ':': 'SLICINGS DICTIONARYLITERALS',
         '@': 'def class',
@@ -2075,7 +2077,8 @@ class Helper:
         'EXPRESSIONS': ('operator-summary', 'lambda or and not in is BOOLEAN '
                         'COMPARISON BITWISE SHIFTING BINARY FORMATTING POWER '
                         'UNARY ATTRIBUTES SUBSCRIPTS SLICINGS CALLS TUPLES '
-                        'LISTS DICTIONARIES'),
+                        'LISTS DICTIONARIES NONEAWAREATTRIBUTES '
+                        'NONEAWARESUBSCRIPTS'),
         'OPERATORS': 'EXPRESSIONS',
         'PRECEDENCE': 'EXPRESSIONS',
         'OBJECTS': ('objects', 'TYPES'),
@@ -2109,6 +2112,8 @@ class Helper:
         'DICTIONARYLITERALS': ('dict', 'DICTIONARIES LITERALS'),
         'ATTRIBUTES': ('attribute-references', 'getattr hasattr setattr ATTRIBUTEMETHODS'),
         'SUBSCRIPTS': ('subscriptions', 'SEQUENCEMETHODS'),
+        'NONEAWAREATTRIBUTES': ('none-aware-attribute-references', 'ATTRIBUTES'),
+        'NONEAWARESUBSCRIPTS': ('none-aware-subscriptions', 'SUBSCRIPTS'),
         'SLICINGS': ('slicings', 'SEQUENCEMETHODS'),
         'CALLS': ('calls', 'EXPRESSIONS'),
         'POWER': ('power', 'EXPRESSIONS'),

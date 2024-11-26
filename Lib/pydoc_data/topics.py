@@ -9166,6 +9166,50 @@ The "exec()" and "eval()" functions have optional arguments to
 override the global and local namespace.  If only one namespace is
 specified, it is used for both.
 ''',
+    'none-aware-attribute-references': r'''"None"-aware attribute references
+*********************************
+
+Added in version 3.16.0a2 (unreleased): See **PEP 823**.
+
+A "None"-aware attribute reference is a primary followed by a
+questionmark-period and a name:
+
+   none_aware_attributeref: primary '?' '.' identifier
+
+It is a variant of the Attribute reference that returns "None" instead
+of raising an "AttributeError" when the left-hand side is "None". In
+that case, any primary expression on the right-hand side is skipped.
+That includes the evaluation of call arguments and subscripts.
+
+>>> a = None
+>>> print(a?.b.c[2].func())
+None
+
+A "?." inside a call argument or subscript does only affect that
+subexpression, for example "a.func(b?.c).e" still calls "a.func" and
+accesses ".e" even if "b" is "None".
+
+An explicit group ends the "None"-aware chain. "a?.b.c" is not the
+same as "(a?.b).c"! When "a" is "None" the former returns "None", but
+the latter raises an "AttributeError" as the final ".c" is evaluated
+normally.
+''',
+    'none-aware-subscriptions': r'''"None"-aware subscription
+*************************
+
+Added in version 3.16.0a2 (unreleased): See **PEP 823**.
+
+   none_aware_subscription: primary '?' '[' subscript ']'
+
+It is a variant of the Subscription that returns "None" instead of
+raising an "TypeError" when the left-hand side is "None". Similar to
+None-aware attribute references, any primary expression on the right-
+hand side is skipped.
+
+>>> a = None
+>>> print(a?[b].c.func())
+None
+''',
     'nonlocal': r'''The "nonlocal" statement
 ************************
 
@@ -9644,8 +9688,10 @@ described in the Comparisons section.
 | value...}", "{expressions...}"                  | list display, dictionary display, set |
 |                                                 | display                               |
 +-------------------------------------------------+---------------------------------------+
-| "x[index]", "x[index:index]" "x(arguments...)", | Subscription (including slicing),     |
-| "x.attribute"                                   | call, attribute reference             |
+| "x.attribute", "x?.attribute",  "x[index]",     | Attribute and "None"-aware attribute  |
+| "x[index:index]", "x?[index]",                  | references, subscription and          |
+| "x?[index:index]",  "x(arguments...)"           | "None"-aware subscription (including  |
+|                                                 | slicing), and call                    |
 +-------------------------------------------------+---------------------------------------+
 | "await x"                                       | Await expression                      |
 +-------------------------------------------------+---------------------------------------+

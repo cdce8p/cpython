@@ -951,13 +951,13 @@ class TestPegen(unittest.TestCase):
         grammar = """
         start: t=term NEWLINE? $ { ast.Expression(t) }
         term:
-            | l=term '*' r=factor { ast.BinOp(l, ast.Mult(), r, LOCATIONS) }
-            | l=term '/' r=factor { ast.BinOp(l, ast.Div(), r, LOCATIONS) }
+            | l=term '*' r=factor { ast.BinOp(l, ast.Mult(), r, group=0, LOCATIONS) }
+            | l=term '/' r=factor { ast.BinOp(l, ast.Div(), r, group=0, LOCATIONS) }
             | factor
         factor:
             | (
-                n=NAME { ast.Name(id=n.string, ctx=ast.Load(), LOCATIONS) } |
-                n=NUMBER { ast.Constant(value=ast.literal_eval(n.string), LOCATIONS) }
+                n=NAME { ast.Name(id=n.string, ctx=ast.Load(), group=0, LOCATIONS) } |
+                n=NUMBER { ast.Constant(value=ast.literal_eval(n.string), group=0, LOCATIONS) }
             )
         """
         parser_class = make_parser(grammar)
