@@ -62,6 +62,7 @@ Summary -- Release highlights
 .. This section singles out the most important changes in Python 3.16.
    Brevity is key.
 
+* :pep:`823`: :ref:`None-aware access operators <whatsnew316-none-aware-access-operators>`.
 * :ref:`Set operations and Unicode properties in regular expressions
   <whatsnew316-re-set-operations-and-unicode-properties>`.
 * :ref:`Encrypted Client Hello support in ssl <whatsnew316-ssl-ech>`.
@@ -75,6 +76,34 @@ Summary -- Release highlights
 
 New features
 ============
+
+.. _whatsnew316-none-aware-access-operators:
+
+:pep:`823`: ``None``-aware access operators
+-------------------------------------------
+
+The new :ref:`None-aware access operator<none-aware_attribute-references>`
+``?.`` and :ref:`None-aware indexing operator<none-aware_subscriptions>`
+``?[ ]`` are added. Both are variants of the existing
+:ref:`attribute reference<attribute-references>` ``.`` and
+:ref:`subscript<subscriptions>` ``[ ]`` operators which return ``None`` when
+the left-hand is ``None`` instead of raising an :exc:`AttributeError` or
+:exc:`TypeError` respectively. In that case, any primary expression on the
+right-hand side is skipped. That includes the evaluation of call arguments
+and subscripts.
+
+   >>> a = None
+   >>> print(a?.b.c[2].func())
+   None
+
+A ``?.`` or ``?[ ]`` inside call arguments or subscripts only affects that
+subexpression, for example ``a.func(b?.c).e`` still calls ``a.func`` and
+accesses ``.e`` even if ``b`` is ``None``.
+
+(Contributed by Marc Mueller in XXX)
+
+.. seealso:: :pep:`823` for further details.
+
 
 .. _whatsnew316-improved-error-messages:
 

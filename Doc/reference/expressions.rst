@@ -1288,7 +1288,8 @@ Primaries represent the most tightly bound operations of the language. Their
 syntax is:
 
 .. productionlist:: python-grammar
-   primary: `atom` | `attributeref` | `subscription` | `call`
+   primary: `atom` | `attributeref` | `none_aware_attributeref`
+          : | `subscription` | `none_aware_subscription` | `call`
 
 
 .. _attribute-references:
@@ -1324,6 +1325,38 @@ available.
 
 If an :exc:`AttributeError` is raised and the object has a :meth:`!__getattr__`
 method, that method is called as a fallback.
+
+.. _none-aware_attribute-references:
+
+``None``-aware attribute references
+-----------------------------------
+
+.. versionadded:: next
+   See :pep:`823`.
+
+A ``None``-aware attribute reference is a primary followed by a
+questionmark-period and a name:
+
+.. productionlist:: python-grammar
+   none_aware_attributeref: `primary` '?' '.' `identifier`
+
+It is a variant of the :ref:`Attribute reference<attribute-references>` that
+returns ``None`` instead of raising an :exc:`AttributeError` when the left-hand
+side is ``None``. In that case, any primary expression on the right-hand side
+is skipped. That includes the evaluation of call arguments and subscripts.
+
+   >>> a = None
+   >>> print(a?.b.c[2].func())
+   None
+
+A ``?.`` inside a call argument or subscript does only affect that
+subexpression, for example ``a.func(b?.c).e`` still calls ``a.func`` and
+accesses ``.e`` even if ``b`` is ``None``.
+
+An explicit :ref:`group<parenthesized>` ends the ``None``-aware chain.
+``a?.b.c`` is not the same as ``(a?.b).c``! When ``a`` is ``None``
+the former returns ``None``, but the latter raises an :exc:`AttributeError`
+as the final ``.c`` is evaluated normally.
 
 .. _subscriptions:
 
@@ -1537,6 +1570,26 @@ first (:token:`!single_subscript`) has priority.
    single: () (parentheses); call
    single: , (comma); argument list
    single: = (equals); in function calls
+
+.. _none-aware_subscriptions:
+
+``None``-aware subscription
+---------------------------
+
+.. versionadded:: next
+   See :pep:`823`.
+
+.. productionlist:: python-grammar
+   none_aware_subscription: `primary` '?' '[' `subscript` ']'
+
+It is a variant of the :ref:`Subscription<subscriptions>` that returns
+``None`` instead of raising an :exc:`TypeError` when the left-hand side
+is ``None``. Similar to :ref:`none-aware_attribute-references`, any
+primary expression on the right-hand side is skipped.
+
+   >>> a = None
+   >>> print(a?[b].c.func())
+   None
 
 .. _calls:
 
@@ -2581,8 +2634,12 @@ precedence and have a left-to-right chaining feature as described in the
 | ``{key: value...}``,                          | dictionary display,                 |
 | ``{expressions...}``                          | set display                         |
 +-----------------------------------------------+-------------------------------------+
-| ``x[index]``, ``x[index:index]``              | Subscription (including slicing),   |
-| ``x(arguments...)``, ``x.attribute``          | call, attribute reference           |
+| ``x.attribute``, ``x?.attribute``,            | Attribute and ``None``-aware        |
+|                                               | attribute references, subscription  |
+| ``x[index]``, ``x[index:index]``,             | and ``None``-aware subscription     |
+| ``x?[index]``, ``x?[index:index]``,           | (including slicing), and call       |
+|                                               |                                     |
+| ``x(arguments...)``                           |                                     |
 +-----------------------------------------------+-------------------------------------+
 | :keyword:`await x <await>`                    | Await expression                    |
 +-----------------------------------------------+-------------------------------------+
