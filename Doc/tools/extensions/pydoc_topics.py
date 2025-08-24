@@ -74,6 +74,7 @@ _PYDOC_TOPIC_LABELS: Sequence[str] = sorted({
     "lists",
     "name_equals_main",
     "match",
+    # "matches",  # TODO
     "naming",
     "nonlocal",
     "numbers",
