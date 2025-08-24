@@ -1993,6 +1993,7 @@ class Helper:
         'lambda': ('lambda', 'FUNCTIONS'),
         'lazy': ('lazy', 'MODULES'),
         'match': ('match', 'if'),
+        # 'matches': ('matches', 'match if'),  # TODO
         'nonlocal': ('nonlocal', 'global NAMESPACES'),
         'not': 'BOOLEAN',
         'or': 'BOOLEAN',
