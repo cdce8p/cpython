@@ -2023,6 +2023,7 @@ class Helper:
         '**': 'POWER',
         ',': 'TUPLES LISTS FUNCTIONS',
         '.': 'ATTRIBUTES FLOAT MODULES OBJECTS',
+        # '..': 'CASCADES',  # TODO
         '...': 'ELLIPSIS',
         ':': 'SLICINGS DICTIONARYLITERALS',
         '@': 'def class',
@@ -2108,6 +2109,7 @@ class Helper:
         'DICTIONARIES': ('typesmapping', 'DICTIONARYLITERALS'),
         'DICTIONARYLITERALS': ('dict', 'DICTIONARIES LITERALS'),
         'ATTRIBUTES': ('attribute-references', 'getattr hasattr setattr ATTRIBUTEMETHODS'),
+        # 'CASCADES': ('cascades', 'ATTRIBUTES'),  # TODO
         'SUBSCRIPTS': ('subscriptions', 'SEQUENCEMETHODS'),
         'SLICINGS': ('slicings', 'SEQUENCEMETHODS'),
         'CALLS': ('calls', 'EXPRESSIONS'),
