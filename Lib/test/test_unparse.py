@@ -312,6 +312,10 @@ class UnparseTestCase(ASTTestCase):
         self.check_ast_roundtrip("a or b.func() ?? c")
         self.check_ast_roundtrip("(a if True else b.func()) ?? c ?? c")
 
+    def test_cascade(self):
+        self.check_ast_roundtrip("a..b..c()")
+        self.check_ast_roundtrip("a..[2]..b[2]")
+
     def test_strings(self):
         self.check_ast_roundtrip("u'foo'")
         self.check_ast_roundtrip("r'foo'")
