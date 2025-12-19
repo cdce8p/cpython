@@ -1568,7 +1568,7 @@ is also available in the :mod:`!token` module documentation.
    enclosing_delimiter:   "("  | ")"  | "["  | "]"   | "{"   | "}"
    other_delimiter:       ","  | ":"  | "!"  | ";"   | "="   | "->"
    arithmetic_operator:   "+"  | "-"  | "**" | "*"   | "//"  | "/"   | "%"
-   other_op:              "."  | "@"
+   other_op:              "."  | ".." | "@"
 
 .. note::
 
@@ -1590,4 +1590,3 @@ is also available in the :mod:`!token` module documentation.
 
 A sequence of three consecutive periods (``...``) has a special
 meaning as an :py:data:`Ellipsis` literal.
-
