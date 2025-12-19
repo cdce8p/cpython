@@ -70,20 +70,21 @@ extern "C" {
 #define EXCLAMATION     54
 #define QUESTION        55
 #define COALESCE        56
-#define OP              57
-#define TYPE_IGNORE     58
-#define TYPE_COMMENT    59
-#define SOFT_KEYWORD    60
-#define FSTRING_START   61
-#define FSTRING_MIDDLE  62
-#define FSTRING_END     63
-#define TSTRING_START   64
-#define TSTRING_MIDDLE  65
-#define TSTRING_END     66
-#define COMMENT         67
-#define NL              68
-#define ERRORTOKEN      69
-#define N_TOKENS        71
+#define CASCADE         57
+#define OP              58
+#define TYPE_IGNORE     59
+#define TYPE_COMMENT    60
+#define SOFT_KEYWORD    61
+#define FSTRING_START   62
+#define FSTRING_MIDDLE  63
+#define FSTRING_END     64
+#define TSTRING_START   65
+#define TSTRING_MIDDLE  66
+#define TSTRING_END     67
+#define COMMENT         68
+#define NL              69
+#define ERRORTOKEN      70
+#define N_TOKENS        72
 #define NT_OFFSET       256
 
 /* Special definitions for cooperation with parser */
