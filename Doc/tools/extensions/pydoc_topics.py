@@ -40,6 +40,7 @@ _PYDOC_TOPIC_LABELS: Sequence[str] = sorted({
     "break",
     "callable-types",
     "calls",
+    # "cascades",  # TODO
     "class",
     "class-customization",
     "comparisons",

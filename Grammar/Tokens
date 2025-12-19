@@ -61,6 +61,7 @@ COLONEQUAL              ':='
 EXCLAMATION             '!'
 QUESTION                '?'
 COALESCE                '??'
+CASCADE                 '..'
 
 OP
 TYPE_IGNORE
