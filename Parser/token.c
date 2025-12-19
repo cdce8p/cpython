@@ -63,6 +63,7 @@ const char * const _PyParser_TokenNames[] = {
     "EXCLAMATION",
     "QUESTION",
     "COALESCE",
+    "CASCADE",
     "OP",
     "TYPE_IGNORE",
     "TYPE_COMMENT",
@@ -149,6 +150,11 @@ _PyToken_TwoChars(int c1, int c2, int BARRY_AS_BDFL)
         switch (c2) {
         case '=': return MINEQUAL;
         case '>': return RARROW;
+        }
+        break;
+    case '.':
+        switch (c2) {
+        case '.': return CASCADE;
         }
         break;
     case '/':
