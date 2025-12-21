@@ -42,6 +42,7 @@ _PYDOC_TOPIC_LABELS: Sequence[str] = sorted({
     "calls",
     "class",
     "class-customization",
+    # "collection-elements",  # TODO
     "comparisons",
     "compound",
     "context-managers",

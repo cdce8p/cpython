@@ -378,6 +378,9 @@ eval_tests = [
   "t'foo({a})'",
   # None-coalescing operator
   "a ?? b",
+  # IfElement and NoneAwareElement
+  "[1, 2 if i is not None]",
+  "[1, ?i]",
 ]
 
 
@@ -621,5 +624,7 @@ eval_results = [
 ('Expression', ('TemplateStr', (1, 0, 1, 12), [('Interpolation', (1, 2, 1, 11), ('Name', (1, 3, 1, 4), 'a', ('Load',)), 'a', 114, ('JoinedStr', (1, 6, 1, 10), [('Constant', (1, 7, 1, 10), '.2f', None)]))])),
 ('Expression', ('TemplateStr', (1, 0, 1, 11), [('Constant', (1, 2, 1, 6), 'foo(', None), ('Interpolation', (1, 6, 1, 9), ('Name', (1, 7, 1, 8), 'a', ('Load',)), 'a', -1, None), ('Constant', (1, 9, 1, 10), ')', None)])),
 ('Expression', ('BoolOp', (1, 0, 1, 6), ('Coalesce',), [('Name', (1, 0, 1, 1), 'a', ('Load',)), ('Name', (1, 5, 1, 6), 'b', ('Load',))])),
+('Expression', ('List', (1, 0, 1, 23), [('Constant', (1, 1, 1, 2), 1, None), ('IfElement', (1, 4, 1, 22), ('Compare', (1, 9, 1, 22), ('Name', (1, 9, 1, 10), 'i', ('Load',)), [('IsNot',)], [('Constant', (1, 18, 1, 22), None, None)]), ('Constant', (1, 4, 1, 5), 2, None))], ('Load',))),
+('Expression', ('List', (1, 0, 1, 7), [('Constant', (1, 1, 1, 2), 1, None), ('NoneAwareElement', (1, 4, 1, 6), ('Name', (1, 5, 1, 6), 'i', ('Load',)))], ('Load',))),
 ]
 main()
