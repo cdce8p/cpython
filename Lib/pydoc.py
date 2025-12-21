@@ -2035,6 +2035,7 @@ class Helper:
         ')': 'TUPLES FUNCTIONS CALLS',
         '[': 'LISTS SUBSCRIPTS SLICINGS',
         ']': 'LISTS SUBSCRIPTS SLICINGS',
+        # '?': 'COLLECTIONELEMENTS',  # TODO
 
     }
     for topic, symbols_ in _symbols_inverse.items():
@@ -2107,6 +2108,7 @@ class Helper:
         'LISTLITERALS': ('lists', 'LISTS LITERALS'),
         'DICTIONARIES': ('typesmapping', 'DICTIONARYLITERALS'),
         'DICTIONARYLITERALS': ('dict', 'DICTIONARIES LITERALS'),
+        # 'COLLECTIONELEMENTS': ('collection-elements', ''),  # TODO
         'ATTRIBUTES': ('attribute-references', 'getattr hasattr setattr ATTRIBUTEMETHODS'),
         'SUBSCRIPTS': ('subscriptions', 'SEQUENCEMETHODS'),
         'SLICINGS': ('slicings', 'SEQUENCEMETHODS'),

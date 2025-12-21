@@ -469,6 +469,12 @@ class AnnotationsFutureTestCase(unittest.TestCase):
         eq("a ?? c")
         eq("a or b.func() ?? c")
         eq("(a if True else b.func()) ?? c")
+        eq("[1, 2 if i is not None]")
+        eq("[1, *(2 if i is not None)]")
+        eq("[1, ?i]")
+        eq("[1, ?i]")
+        eq("[1, *?i]")
+        eq("{1: 1, **?k}")
 
     def test_fstring_debug_annotations(self):
         # f-strings with '=' don't round trip very well, so set the expected
