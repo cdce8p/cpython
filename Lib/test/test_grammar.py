@@ -2087,6 +2087,42 @@ class GrammarTests(unittest.TestCase):
         else:
             self.assertTrue(True)
 
+    def test_none_coalescing_assignment_operator(self):
+        class A:
+            v1 = "Hello"
+            v2 = [None]
+            v3 = None
+
+        a = A()
+        b = "World"
+        c = None
+        d = 1
+        e = 0
+
+        self.assertEqual(a.v1, "Hello")
+        self.assertEqual(a.v2, [None])
+        self.assertIsNone(a.v3, None)
+        self.assertEqual(b, "World")
+        self.assertIsNone(c, None)
+        self.assertEqual(d, 1)
+        self.assertEqual(e, 0)
+
+        a.v1 ??= 1
+        a.v2[0] ??= 2
+        a.v3 ??= 3
+        b ??= 4
+        c ??= 5
+        d ??= 6
+        e ??= 7
+
+        self.assertEqual(a.v1, "Hello")
+        self.assertEqual(a.v2, [2])
+        self.assertEqual(a.v3, 3)
+        self.assertEqual(b, "World")
+        self.assertEqual(c, 5)
+        self.assertEqual(d, 1)
+        self.assertEqual(e, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -104,3 +104,5 @@
      - ``"!"``
    * - .. data:: COALESCE
      - ``"??"``
+   * - .. data:: COALESCEEQUAL
+     - ``"??="``
