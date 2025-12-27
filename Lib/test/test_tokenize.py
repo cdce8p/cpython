@@ -1888,6 +1888,7 @@ class TestTokenize(TestCase):
         self.assertExactTypeEqual('@', token.AT)
         self.assertExactTypeEqual('@=', token.ATEQUAL)
         self.assertExactTypeEqual('??', token.COALESCE)
+        self.assertExactTypeEqual('??=', token.COALESCEEQUAL)
 
         self.assertExactTypeEqual('a**2+b**2==c**2',
                                   tokenize.NAME, token.DOUBLESTAR, tokenize.NUMBER,

@@ -2929,6 +2929,11 @@ Asserts:
     Traceback (most recent call last):
     SyntaxError: cannot assign to literal here. Maybe you meant '==' instead of '='?
 
+Invalid conditional assignments:
+
+    >>> (a, b) ??= 2
+    Traceback (most recent call last):
+    SyntaxError: 'tuple' is an illegal expression for conditional assignment
 """
 
 import re
