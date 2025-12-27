@@ -36,6 +36,7 @@ _PYDOC_TOPIC_LABELS: Sequence[str] = sorted({
     "bltin-ellipsis-object",
     "bltin-null-object",
     "bltin-type-objects",
+    # "boolassign",  # TODO
     "booleans",
     "break",
     "callable-types",

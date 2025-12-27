@@ -2015,6 +2015,7 @@ class Helper:
         'UNARY' : ('-', '~'),
         'AUGMENTEDASSIGNMENT' : ('+=', '-=', '*=', '/=', '%=', '&=', '|=',
                                 '^=', '<<=', '>>=', '**=', '//='),
+        # 'CONDITIONALASSIGNMENT' : ('??=',),  # TODO
         'BITWISE' : ('<<', '>>', '&', '|', '^', '~'),
         'COMPLEX' : ('j', 'J')
     }
@@ -2127,6 +2128,7 @@ class Helper:
         'ASSIGNMENT': ('assignment', 'AUGMENTEDASSIGNMENT'),
         'AUGMENTEDASSIGNMENT': ('augassign', 'NUMBERMETHODS'),
         'ASSIGNMENTEXPRESSIONS': ('assignment-expressions', ''),
+        # 'CONDITIONALASSIGNMENT': ('boolassign', 'BOOLEAN'),  # TODO
         'DELETION': 'del',
         'RETURNING': 'return',
         'IMPORTING': 'import',
