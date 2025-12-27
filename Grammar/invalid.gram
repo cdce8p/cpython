@@ -123,6 +123,12 @@ invalid_assignment:
             "'%s' is an illegal expression for augmented assignment",
             _PyPegen_get_expr_name(a)
         )}
+    | a=star_expressions boolassign annotated_rhs {
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
+            a,
+            "'%s' is an illegal expression for conditional assignment",
+            _PyPegen_get_expr_name(a)
+        )}
 invalid_ann_assign_target[expr_ty]:
     | list
     | tuple
