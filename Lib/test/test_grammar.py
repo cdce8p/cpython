@@ -2447,6 +2447,93 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(d, 1)
         self.assertEqual(e, 7)
 
+    def test_maybe(self):
+        class A:
+            b = None
+            c = 1
+            d = [3, 4]
+            def func_a(self): return "Hello"
+
+        class B:
+            a = A()
+            b = None
+            c = 2
+            d = [1, 2]
+            def func_b(self): return "World"
+
+        k = None
+        l = B()
+        m = [B()]
+
+        # Attribute
+        self.assertEqual(maybe k.a, None)
+        self.assertEqual(maybe k.a.c, None)
+        self.assertEqual(maybe l.c, 2)
+        self.assertEqual(maybe l.a.c, 1)
+        self.assertEqual(maybe l.a.c, 1)
+        self.assertEqual(maybe l.b.c, None)
+
+        # with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'a'"):
+        #     maybe k.a.c
+        with self.assertRaisesRegex(AttributeError, "'B' object has no attribute 'x'"):
+            maybe l.x
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'x'"):
+            maybe l.a.x
+        # with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+        #     maybe l.b.c
+
+        # Subscript
+        self.assertEqual(maybe k.d[0], None)
+        self.assertEqual(maybe k.a.d[0], None)
+        self.assertEqual(maybe l.d[0], 1)
+        self.assertEqual(maybe l.a.d[0], 3)
+        self.assertEqual(maybe l.b.b[0], None)
+
+        # with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+        #     maybe l.b[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            maybe l.c[0]
+        # with self.assertRaisesRegex(TypeError, "'NoneType' object is not subscriptable"):
+        #     maybe l.a.b[0]
+        with self.assertRaisesRegex(TypeError, "'int' object is not subscriptable"):
+            maybe l.a.c[0]
+        # with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'c'"):
+        #     maybe l.b.c[0]
+
+        # Call
+        self.assertEqual(maybe k.func_b(), None)
+        self.assertEqual(maybe k.a.func_a(), None)
+        self.assertEqual(maybe l.func_b(), "World")
+        self.assertEqual(maybe l.a.func_a(), "Hello")
+        self.assertEqual(maybe l.b.func_a(), None)
+        with self.assertRaisesRegex(AttributeError, "'B' object has no attribute 'func_x'"):
+            maybe l.func_x()
+        with self.assertRaisesRegex(AttributeError, "'A' object has no attribute 'func_x'"):
+            maybe l.a.func_x()
+        # with self.assertRaisesRegex(AttributeError, "'NoneType' object has no attribute 'func_x'"):
+        #     maybe l.b.func_x()
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not callable"):
+            maybe l.b()
+        with self.assertRaisesRegex(TypeError, "'NoneType' object is not callable"):
+            maybe l.a.b()
+
+        # Chain
+        self.assertEqual(maybe k.a.b[0].func().a.c, None)
+        self.assertEqual(maybe l.a.b.func().a.b[0].c.func_x(), None)
+
+        # ---
+        self.assertEqual(maybe k[0], None)
+        self.assertEqual(maybe k[0].c, None)
+        self.assertEqual(maybe m[0].c, 2)
+        self.assertEqual(maybe m[0].a.c, 1)
+        self.assertEqual(maybe m[0].d[0], 1)
+        self.assertEqual(maybe m[0].b[0], None)
+        self.assertEqual(maybe m[0].b[0].c, None)
+        with self.assertRaisesRegex(IndexError, "list index out of range"):
+            maybe m[1]
+        with self.assertRaisesRegex(IndexError, "list index out of range"):
+            maybe m[0].d[2]
+
 
 if __name__ == '__main__':
     unittest.main()
