@@ -211,6 +211,7 @@ static int codegen_slice_two_parts(compiler *, expr_ty);
 static int codegen_slice(compiler *, expr_ty);
 static int codegen_none_aware_attribute(compiler *, expr_ty);
 static int codegen_none_aware_subscript(compiler *, expr_ty);
+static int codegen_maybe(compiler *, expr_ty);
 
 static int codegen_body(compiler *, location, asdl_stmt_seq *, bool);
 static int codegen_with(compiler *, stmt_ty);
@@ -4238,6 +4239,12 @@ maybe_optimize_method_call(compiler *c, expr_ty e)
         }
         VISIT(c, expr, meth->v.Attribute.value);
         _PyCompile_PopNATarget(c);
+
+        jump_target_label *maybe_target = _PyCompile_TopMaybeTarget(c);
+        if (maybe_target != NULL) {
+            ADDOP_JUMP(c, loc, JUMP_IF_NONE, *maybe_target);
+        }
+
         loc = update_start_location_to_match_attr(c, loc, meth);
         ADDOP_NAME(c, loc, LOAD_METHOD, meth->v.Attribute.attr, names);
     }
@@ -4303,6 +4310,11 @@ codegen_call(compiler *c, expr_ty e)
     }
     VISIT(c, expr, e->v.Call.func);
     _PyCompile_PopNATarget(c);
+
+    jump_target_label *maybe_target = _PyCompile_TopMaybeTarget(c);
+    if (maybe_target != NULL) {
+        ADDOP_JUMP(c, LOC(e), JUMP_IF_NONE, *maybe_target);
+    }
 
     RETURN_IF_ERROR(_PyCompile_PushNABlock(c, LOC(e)));
     RETURN_IF_ERROR(maybe_optimize_function_call(c, e, skip_normal_call));
@@ -5637,6 +5649,12 @@ codegen_visit_expr_impl(compiler *c, expr_ty e, bool result_is_unused)
             }
             VISIT(c, expr, e->v.Attribute.value);
             _PyCompile_PopNATarget(c);
+
+            jump_target_label *maybe_target = _PyCompile_TopMaybeTarget(c);
+            if (maybe_target != NULL) {
+                ADDOP_JUMP(c, loc, JUMP_IF_NONE, *maybe_target);
+            }
+
             ADDOP_NAME(c, loc, LOAD_ATTR, e->v.Attribute.attr, names);
             break;
         case Store:
@@ -5658,6 +5676,8 @@ codegen_visit_expr_impl(compiler *c, expr_ty e, bool result_is_unused)
         return codegen_none_aware_attribute(c, e);
     case NoneAwareSubscript_kind:
         return codegen_none_aware_subscript(c, e);
+    case Maybe_kind:
+        return codegen_maybe(c, e);
     case Subscript_kind:
         return codegen_subscript(c, e);
     case Starred_kind:
@@ -5977,6 +5997,11 @@ codegen_subscript(compiler *c, expr_ty e)
     VISIT(c, expr, e->v.Subscript.value);
     _PyCompile_PopNATarget(c);
 
+    jump_target_label *maybe_target = _PyCompile_TopMaybeTarget(c);
+    if (maybe_target != NULL) {
+        ADDOP_JUMP(c, loc, JUMP_IF_NONE, *maybe_target);
+    }
+
     RETURN_IF_ERROR(_PyCompile_PushNABlock(c, loc));
     if (should_apply_two_element_slice_optimization(e->v.Subscript.slice) &&
         ctx != Del
@@ -6068,6 +6093,20 @@ codegen_none_aware_subscript(compiler *c, expr_ty e)
     if (use_jump_target == 1) {
         USE_LABEL(c, end);
     }
+    return SUCCESS;
+}
+
+static int
+codegen_maybe(compiler *c, expr_ty e)
+{
+    assert(e->kind == Maybe_kind);
+    NEW_JUMP_TARGET_LABEL(c, end);
+
+    RETURN_IF_ERROR(_PyCompile_PushMaybeTarget(c, LOC(e), end));
+    VISIT(c, expr, e->v.Maybe.value);
+    _PyCompile_PopMaybeTarget(c);
+
+    USE_LABEL(c, end);
     return SUCCESS;
 }
 
