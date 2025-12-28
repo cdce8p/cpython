@@ -2012,6 +2012,18 @@ a class instance:
    if that method was called.
 
 
+.. index:: pair: keyword; maybe
+.. _maybe:
+
+Maybe expression
+================
+
+.. productionlist:: python-grammar
+   maybe_expr: "maybe" `primary`
+
+.. versionadded:: next
+
+
 .. index:: pair: keyword; await
 .. _await:
 
@@ -2022,7 +2034,7 @@ Suspend the execution of :term:`coroutine` on an :term:`awaitable` object.
 Can only be used inside a :term:`coroutine function`.
 
 .. productionlist:: python-grammar
-   await_expr: "await" `primary`
+   await_expr: "await" `maybe_expr`
 
 .. versionadded:: 3.5
 
@@ -2878,6 +2890,8 @@ precedence and have a left-to-right chaining feature as described in the
 | ``x?[index]``, ``x?[index:index]``,           | (including slicing), and call       |
 |                                               |                                     |
 | ``x(arguments...)``                           |                                     |
++-----------------------------------------------+-------------------------------------+
+| :keyword:`maybe x <maybe>`                    | Maybe expression                    |
 +-----------------------------------------------+-------------------------------------+
 | :keyword:`await x <await>`                    | Await expression                    |
 +-----------------------------------------------+-------------------------------------+
