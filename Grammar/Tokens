@@ -60,6 +60,7 @@ ELLIPSIS                '...'
 COLONEQUAL              ':='
 EXCLAMATION             '!'
 QUESTION                '?'
+COALESCE                '??'
 
 OP
 TYPE_IGNORE
