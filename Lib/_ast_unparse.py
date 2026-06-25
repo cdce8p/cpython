@@ -1106,6 +1106,8 @@ class Unparser(NodeVisitor):
             text = f"{z.real!r}{z.imag:+}j"
             self.write(text.replace("inf", _INFSTR))
         else:
+            if isinstance(value, Name):
+                self.write(".")
             self.traverse(value)
 
     def visit_MatchValue(self, node):
