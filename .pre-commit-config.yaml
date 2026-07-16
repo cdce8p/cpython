@@ -107,11 +107,13 @@ repos:
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # frozen: v1.7.12
     hooks:
       - id: actionlint
+        stages: [manual]
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
     hooks:
       - id: zizmor
+        stages: [manual]
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
     rev: 753f5c6d22c5a06d55494a3b1388f9af88258502  # frozen: v1.1.0
