@@ -118,3 +118,8 @@ aclocal.m4                                          generated
 configure                                           generated
 *.min.js                                            generated
 package-lock.json                                   generated
+
+.gitattributes                                      generated
+.github/workflows/lint.yml                          generated
+.github/workflows/test-custom.yml                   generated
+.pre-commit-config.yaml                             generated
