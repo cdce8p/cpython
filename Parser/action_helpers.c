@@ -1190,6 +1190,8 @@ _PyPegen_get_expr_name(expr_ty e)
             return "none-aware expression";
         case NoneAwareSubscript_kind:
             return "none-aware subscript expression";
+        case NoneAwareCascade_kind:
+            return "none-aware cascade expression";
         case Cascade_kind:
             return "cascade expression";
         case CascadeAttribute_kind:
@@ -2290,6 +2292,14 @@ _copy_noneawaresubscript(Parser *p, expr_ty e) {
 }
 
 static expr_ty
+_copy_noneawarecascade(Parser *p, expr_ty e) {
+    assert(e->kind == NoneAwareCascade_kind);
+    return _PyAST_NoneAwareCascade(e->v.NoneAwareCascade.base,
+                                   e->v.NoneAwareCascade.calls,
+                                   EXTRA_EXPRESSION(e, e));
+}
+
+static expr_ty
 _copy_await(Parser *p, expr_ty e) {
     assert(e->kind == Await_kind);
     return _PyAST_Await(e->v.Await.value, EXTRA_EXPRESSION(e, e));
@@ -2470,6 +2480,9 @@ _PyPegen_set_group(Parser *p, expr_ty exp) {
             break;
         case NoneAwareSubscript_kind:
             new = _copy_noneawaresubscript(p, exp);
+            break;
+        case NoneAwareCascade_kind:
+            new = _copy_noneawarecascade(p, exp);
             break;
         case Await_kind:
             new = _copy_await(p, exp);
