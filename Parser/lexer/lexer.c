@@ -261,6 +261,34 @@ _PyLexer_get_normal(struct tok_state *tok, ftstring_state *current, struct token
         return MAKE_TOKEN(tok->done == E_EOF ? ENDMARKER : ERRORTOKEN);
     }
 
+    /* Special case 'and=' / 'or=' as keyword prefix would match Identifier */
+    if (c == 'a' || c == 'o') {
+        int c2 = tok_nextc(tok);
+        if ((c == 'a' && c2 == 'n') || (c == 'o' && c2 == 'r')) {
+            int c3 = tok_nextc(tok);
+            if (c == 'a' && c2 == 'n' && c3 == 'd') {
+                int c4 = tok_nextc(tok);
+                if (c4 == '=') {
+                    p_start = tok->start;
+                    p_end = tok->cur;
+                    return MAKE_TOKEN(ANDEQUAL);
+                } else {
+                    tok_backup(tok, c4);
+                }
+            }
+            else if (c == 'o' && c2 == 'r' && c3 == '=') {
+                p_start = tok->start;
+                p_end = tok->cur;
+                return MAKE_TOKEN(OREQUAL);
+            }
+            else {
+                tok_backup(tok, c3);
+            }
+        } else {
+            tok_backup(tok, c2);
+        }
+    }
+
     /* Identifier (most frequent token!) */
     nonascii = 0;
     if (is_potential_identifier_start(c)) {

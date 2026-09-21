@@ -2015,7 +2015,7 @@ class Helper:
         'UNARY' : ('-', '~'),
         'AUGMENTEDASSIGNMENT' : ('+=', '-=', '*=', '/=', '%=', '&=', '|=',
                                 '^=', '<<=', '>>=', '**=', '//='),
-        # 'CONDITIONALASSIGNMENT' : ('??=',),  # TODO
+        # 'CONDITIONALASSIGNMENT' : ('??=', 'and=', 'or='),  # TODO
         'BITWISE' : ('<<', '>>', '&', '|', '^', '~'),
         'COMPLEX' : ('j', 'J')
     }
