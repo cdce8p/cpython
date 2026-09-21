@@ -319,6 +319,8 @@ Py_LOCAL_SYMBOL expr_ty starred_expression_rule(Parser *p);
 Py_LOCAL_SYMBOL expr_ty star_targets_rule(Parser *p);
 #define star_target_rule _PyPegen_star_target_rule
 Py_LOCAL_SYMBOL expr_ty star_target_rule(Parser *p);
+#define single_target_rule _PyPegen_single_target_rule
+Py_LOCAL_SYMBOL expr_ty single_target_rule(Parser *p);
 #define func_type_comment_rule _PyPegen_func_type_comment_rule
 Py_LOCAL_SYMBOL Token* func_type_comment_rule(Parser *p);
 #define invalid_arguments_rule _PyPegen_invalid_arguments_rule
@@ -1840,6 +1842,8 @@ primary_none_aware_rule(Parser *p)
 //     | primary_none_aware augassign annotated_rhs
 //     | star_expressions augassign annotated_rhs
 //     | star_expressions boolassign annotated_rhs
+//     | single_target 'and' '=' annotated_rhs
+//     | single_target 'or' '=' annotated_rhs
 Py_LOCAL_SYMBOL void *
 invalid_assignment_rule(Parser *p)
 {
@@ -2097,6 +2101,72 @@ invalid_assignment_rule(Parser *p)
         p->mark = _mark;
         D(fprintf(stderr, "%*c%s invalid_assignment[%d-%d]: %s failed!\n", p->level, ' ',
                   p->error_indicator ? "ERROR!" : "-", _mark, p->mark, "star_expressions boolassign annotated_rhs"));
+    }
+    { // single_target 'and' '=' annotated_rhs
+        if (p->error_indicator) {
+            p->level--;
+            return NULL;
+        }
+        D(fprintf(stderr, "%*c> invalid_assignment[%d-%d]: %s\n", p->level, ' ', _mark, p->mark, "single_target 'and' '=' annotated_rhs"));
+        Token * _keyword;
+        Token * _literal;
+        expr_ty a;
+        expr_ty b;
+        if (
+            (a = single_target_rule(p))  // single_target
+            &&
+            (_keyword = _PyPegen_expect_token(p, 530))  // token='and'
+            &&
+            (_literal = _PyPegen_expect_token(p, 22))  // token='='
+            &&
+            (b = annotated_rhs_rule(p))  // annotated_rhs
+        )
+        {
+            D(fprintf(stderr, "%*c+ invalid_assignment[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "single_target 'and' '=' annotated_rhs"));
+            _res = RAISE_SYNTAX_ERROR_KNOWN_RANGE ( a , b , "'and =' is an invalid conditional assignment. Maybe you meant 'and=' instead?" );
+            if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
+                p->error_indicator = 1;
+                p->level--;
+                return NULL;
+            }
+            goto done;
+        }
+        p->mark = _mark;
+        D(fprintf(stderr, "%*c%s invalid_assignment[%d-%d]: %s failed!\n", p->level, ' ',
+                  p->error_indicator ? "ERROR!" : "-", _mark, p->mark, "single_target 'and' '=' annotated_rhs"));
+    }
+    { // single_target 'or' '=' annotated_rhs
+        if (p->error_indicator) {
+            p->level--;
+            return NULL;
+        }
+        D(fprintf(stderr, "%*c> invalid_assignment[%d-%d]: %s\n", p->level, ' ', _mark, p->mark, "single_target 'or' '=' annotated_rhs"));
+        Token * _keyword;
+        Token * _literal;
+        expr_ty a;
+        expr_ty b;
+        if (
+            (a = single_target_rule(p))  // single_target
+            &&
+            (_keyword = _PyPegen_expect_token(p, 529))  // token='or'
+            &&
+            (_literal = _PyPegen_expect_token(p, 22))  // token='='
+            &&
+            (b = annotated_rhs_rule(p))  // annotated_rhs
+        )
+        {
+            D(fprintf(stderr, "%*c+ invalid_assignment[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "single_target 'or' '=' annotated_rhs"));
+            _res = RAISE_SYNTAX_ERROR_KNOWN_RANGE ( a , b , "'or =' is an invalid conditional assignment. Maybe you meant 'or=' instead?" );
+            if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
+                p->error_indicator = 1;
+                p->level--;
+                return NULL;
+            }
+            goto done;
+        }
+        p->mark = _mark;
+        D(fprintf(stderr, "%*c%s invalid_assignment[%d-%d]: %s failed!\n", p->level, ' ',
+                  p->error_indicator ? "ERROR!" : "-", _mark, p->mark, "single_target 'or' '=' annotated_rhs"));
     }
     _res = NULL;
   done:

@@ -1561,15 +1561,15 @@ is also available in the :mod:`!token` module documentation.
       | "..."
       | other_op
 
-   assignment_operator:   "+="  | "-=" | "*=" | "**=" | "/="  | "//=" | "%=" |
-                          "&="  | "|=" | "^=" | "<<=" | ">>=" | "@="  | ":="
-   boolassign_operator:   "??="
-   bitwise_operator:      "&"   | "|"  | "^"  | "~"   | "<<"  | ">>"
-   comparison_operator:   "<="  | ">=" | "<"  | ">"   | "=="  | "!="
-   enclosing_delimiter:   "("   | ")"  | "["  | "]"   | "{"   | "}"
-   other_delimiter:       ","   | ":"  | "!"  | ";"   | "="   | "->"
-   arithmetic_operator:   "+"   | "-"  | "**" | "*"   | "//"  | "/"   | "%"
-   other_op:              "."   | "@"  | "?"  | "??"
+   assignment_operator:   "+="  | "-="  | "*="   | "**=" | "/="  | "//=" | "%=" |
+                          "&="  | "|="  | "^="   | "<<=" | ">>=" | "@="  | ":="
+   boolassign_operator:   "??=" | "or=" | "and="
+   bitwise_operator:      "&"   | "|"   | "^"    | "~"   | "<<"  | ">>"
+   comparison_operator:   "<="  | ">="  | "<"    | ">"   | "=="  | "!="
+   enclosing_delimiter:   "("   | ")"   | "["    | "]"   | "{"   | "}"
+   other_delimiter:       ","   | ":"   | "!"    | ";"   | "="   | "->"
+   arithmetic_operator:   "+"   | "-"   | "**"   | "*"   | "//"  | "/"   | "%"
+   other_op:              "."   | "@"   | "?"    | "??"
 
 .. note::
 

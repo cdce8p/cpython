@@ -64,6 +64,8 @@ const char * const _PyParser_TokenNames[] = {
     "QUESTION",
     "COALESCE",
     "COALESCEEQUAL",
+    "OREQUAL",
+    "ANDEQUAL",
     "OP",
     "TYPE_IGNORE",
     "TYPE_COMMENT",

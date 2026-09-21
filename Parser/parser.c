@@ -542,6 +542,8 @@ Py_LOCAL_SYMBOL expr_ty starred_expression_rule(Parser *p);
 Py_LOCAL_SYMBOL expr_ty star_targets_rule(Parser *p);
 #define star_target_rule _PyPegen_star_target_rule
 Py_LOCAL_SYMBOL expr_ty star_target_rule(Parser *p);
+#define single_target_rule _PyPegen_single_target_rule
+Py_LOCAL_SYMBOL expr_ty single_target_rule(Parser *p);
 #define func_type_comment_rule _PyPegen_func_type_comment_rule
 Py_LOCAL_SYMBOL Token* func_type_comment_rule(Parser *p);
 #define invalid_arguments_rule _PyPegen_invalid_arguments_rule
@@ -792,7 +794,6 @@ static expr_ty dictcomp_rule(Parser *p);
 static KeywordOrStarred* kwarg_or_starred_rule(Parser *p);
 static KeywordOrStarred* kwarg_or_double_starred_rule(Parser *p);
 static expr_ty target_rule(Parser *p);
-static expr_ty single_target_rule(Parser *p);
 static expr_ty attribute_or_subscript_target_rule(Parser *p);
 static expr_ty target_value_rule(Parser *p);
 static asdl_expr_seq* del_targets_rule(Parser *p);
@@ -2696,7 +2697,7 @@ augassign_rule(Parser *p)
     return _res;
 }
 
-// boolassign: '??='
+// boolassign: 'and=' | 'or=' | '??='
 Py_LOCAL_SYMBOL BoolOperator*
 boolassign_rule(Parser *p)
 {
@@ -2709,6 +2710,54 @@ boolassign_rule(Parser *p)
     }
     BoolOperator* _res = NULL;
     int _mark = p->mark;
+    { // 'and='
+        if (p->error_indicator) {
+            p->level--;
+            return NULL;
+        }
+        D(fprintf(stderr, "%*c> boolassign[%d-%d]: %s\n", p->level, ' ', _mark, p->mark, "'and='"));
+        Token * _literal;
+        if (
+            (_literal = _PyPegen_expect_token(p, 59))  // token='and='
+        )
+        {
+            D(fprintf(stderr, "%*c+ boolassign[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "'and='"));
+            _res = CHECK_VERSION ( BoolOperator* , 16 , "The 'and=' operator is" , _PyPegen_booloperator ( p , And ) );
+            if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
+                p->error_indicator = 1;
+                p->level--;
+                return NULL;
+            }
+            goto done;
+        }
+        p->mark = _mark;
+        D(fprintf(stderr, "%*c%s boolassign[%d-%d]: %s failed!\n", p->level, ' ',
+                  p->error_indicator ? "ERROR!" : "-", _mark, p->mark, "'and='"));
+    }
+    { // 'or='
+        if (p->error_indicator) {
+            p->level--;
+            return NULL;
+        }
+        D(fprintf(stderr, "%*c> boolassign[%d-%d]: %s\n", p->level, ' ', _mark, p->mark, "'or='"));
+        Token * _literal;
+        if (
+            (_literal = _PyPegen_expect_token(p, 58))  // token='or='
+        )
+        {
+            D(fprintf(stderr, "%*c+ boolassign[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "'or='"));
+            _res = CHECK_VERSION ( BoolOperator* , 16 , "The 'or=' operator is" , _PyPegen_booloperator ( p , Or ) );
+            if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
+                p->error_indicator = 1;
+                p->level--;
+                return NULL;
+            }
+            goto done;
+        }
+        p->mark = _mark;
+        D(fprintf(stderr, "%*c%s boolassign[%d-%d]: %s failed!\n", p->level, ' ',
+                  p->error_indicator ? "ERROR!" : "-", _mark, p->mark, "'or='"));
+    }
     { // '??='
         if (p->error_indicator) {
             p->level--;
@@ -19545,7 +19594,7 @@ target_rule(Parser *p)
 }
 
 // single_target: target_value
-static expr_ty
+Py_LOCAL_SYMBOL expr_ty
 single_target_rule(Parser *p)
 {
     if (p->level++ == MAXSTACK || _PyPegen_stack_exhausted(p)) {
