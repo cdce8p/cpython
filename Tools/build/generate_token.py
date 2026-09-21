@@ -184,6 +184,8 @@ def make_c(infile, outfile='Parser/token.c'):
     string_to_tok['<>'] = string_to_tok['!=']
     chars_to_token = {}
     for string, value in string_to_tok.items():
+        if (string in ("and=", "or=")):
+            continue
         assert 1 <= len(string) <= 3
         name = tok_names[value]
         m = chars_to_token.setdefault(len(string), {})

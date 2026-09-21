@@ -62,6 +62,8 @@ EXCLAMATION             '!'
 QUESTION                '?'
 COALESCE                '??'
 COALESCEEQUAL           '??='
+OREQUAL                 'or='
+ANDEQUAL                'and='
 
 OP
 TYPE_IGNORE

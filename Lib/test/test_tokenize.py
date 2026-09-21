@@ -1253,6 +1253,23 @@ f'''
     NUMBER     '2'           (1, 5) (1, 6)
 """)
 
+    def test_conditional_assignment_tokens(self):
+        self.check_tokenize("a ??= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         '??='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
+""")
+        self.check_tokenize("a and= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         'and='        (1, 2) (1, 6)
+    NAME       'b'           (1, 7) (1, 8)
+""")
+        self.check_tokenize("a or= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         'or='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
+""")
+
 
 class GenerateTokensTest(TokenizeTest):
     def check_tokenize(self, s, expected):
@@ -1890,6 +1907,8 @@ class TestTokenize(TestCase):
         self.assertExactTypeEqual('?', token.QUESTION)
         self.assertExactTypeEqual('??', token.COALESCE)
         self.assertExactTypeEqual('??=', token.COALESCEEQUAL)
+        self.assertExactTypeEqual('and=', token.ANDEQUAL)
+        self.assertExactTypeEqual('or=', token.OREQUAL)
 
         self.assertExactTypeEqual('a**2+b**2==c**2',
                                   tokenize.NAME, token.DOUBLESTAR, tokenize.NUMBER,
@@ -3562,6 +3581,26 @@ async def f():
     EQUAL      '='           (6, 8) (6, 9)
     NUMBER     '2'           (6, 10) (6, 11)
     DEDENT     ''            (6, -1) (6, -1)
+    """)
+
+    def test_conditional_assignment(self):
+
+        self.check_tokenize("a ??= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    COALESCEEQUAL '??='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
+    """)
+
+        self.check_tokenize("a and= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    ANDEQUAL   'and='        (1, 2) (1, 6)
+    NAME       'b'           (1, 7) (1, 8)
+    """)
+
+        self.check_tokenize("a or= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OREQUAL    'or='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
     """)
 
     def test_unicode(self):
