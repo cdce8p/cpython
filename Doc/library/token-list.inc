@@ -108,3 +108,7 @@
      - ``"??"``
    * - .. data:: COALESCEEQUAL
      - ``"??="``
+   * - .. data:: OREQUAL
+     - ``"or="``
+   * - .. data:: ANDEQUAL
+     - ``"and="``

@@ -3048,6 +3048,28 @@ Invalid none subscript expressions:
     >>> (a?[b].c := 2)
     Traceback (most recent call last):
     SyntaxError: cannot use assignment expressions with none-aware subscript expression
+
+Invalid conditional assignments:
+
+    >>> (a, b) ??= 2
+    Traceback (most recent call last):
+    SyntaxError: 'tuple' is an illegal expression for conditional assignment
+
+    >>> (a, b) and= 2
+    Traceback (most recent call last):
+    SyntaxError: 'tuple' is an illegal expression for conditional assignment
+
+    >>> (a, b) or= 2
+    Traceback (most recent call last):
+    SyntaxError: 'tuple' is an illegal expression for conditional assignment
+
+    >>> a and = 2
+    Traceback (most recent call last):
+    SyntaxError: 'and =' is an invalid conditional assignment. Maybe you meant 'and=' instead?
+
+    >>> a or = 2
+    Traceback (most recent call last):
+    SyntaxError: 'or =' is an invalid conditional assignment. Maybe you meant 'or=' instead?
 """
 
 import re

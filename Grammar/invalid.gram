@@ -123,6 +123,18 @@ invalid_assignment:
             "'%s' is an illegal expression for augmented assignment",
             _PyPegen_get_expr_name(a)
         )}
+    | a=star_expressions boolassign annotated_rhs {
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
+            a,
+            "'%s' is an illegal expression for conditional assignment",
+            _PyPegen_get_expr_name(a)
+        )}
+    | a=single_target 'and' '=' b=annotated_rhs {
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(
+            a, b, "'and =' is an invalid conditional assignment. Maybe you meant 'and=' instead?" )}
+    | a=single_target 'or' '=' b=annotated_rhs {
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(
+            a, b, "'or =' is an invalid conditional assignment. Maybe you meant 'or=' instead?" )}
 invalid_ann_assign_target[expr_ty]:
     | list
     | tuple
