@@ -310,6 +310,8 @@ Known values:
     Python 3.16a3 3710 (Remove DELETE_DEREF)
     Python 3.16a4 3711 (Add MATCH_CLASS_GET_OPT_ATTR opcode)
     Python 3.16a4 3712 (Modify MATCH_CLASS opcode)
+    Python 3.16a4 3713 (Add INTRINSIC_MATCH_MAPPING, INTRINSIC_MATCH_SEQUENCE
+                        and remove MATCH_MAPPING, MATCH_SEQUENCE opcodes)
 
     Python 3.17 will start with 3750
 
@@ -319,7 +321,7 @@ Known values:
 
 */
 
-#define PYC_MAGIC_NUMBER 3712
+#define PYC_MAGIC_NUMBER 3713
 /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
    (little-endian) and then appending b'\r\n'. */
 #define PYC_MAGIC_NUMBER_TOKEN \
