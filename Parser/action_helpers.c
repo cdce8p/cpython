@@ -2366,6 +2366,24 @@ _copy_attribute(Parser *p, expr_ty e) {
 }
 
 static expr_ty
+_copy_cascade(Parser *p, expr_ty e) {
+    assert(e->kind == Cascade_kind);
+    return _PyAST_Cascade(e->v.Cascade.base, e->v.Cascade.calls, EXTRA_EXPRESSION(e, e));
+}
+
+static expr_ty
+_copy_cascadeattribute(Parser *p, expr_ty e) {
+    assert(e->kind == CascadeAttribute_kind);
+    return _PyAST_CascadeAttribute(e->v.CascadeAttribute.attr, EXTRA_EXPRESSION(e, e));
+}
+
+static expr_ty
+_copy_cascadesubscript(Parser *p, expr_ty e) {
+    assert(e->kind == CascadeSubscript_kind);
+    return _PyAST_CascadeSubscript(e->v.CascadeSubscript.slice, EXTRA_EXPRESSION(e, e));
+}
+
+static expr_ty
 _copy_subscript(Parser *p, expr_ty e) {
     assert(e->kind == Subscript_kind);
     return _PyAST_Subscript(e->v.Subscript.value, e->v.Subscript.slice,
@@ -2485,6 +2503,15 @@ _PyPegen_set_group(Parser *p, expr_ty exp) {
             break;
         case Attribute_kind:
             new = _copy_attribute(p, exp);
+            break;
+        case Cascade_kind:
+            new = _copy_cascade(p, exp);
+            break;
+        case CascadeAttribute_kind:
+            new = _copy_cascadeattribute(p, exp);
+            break;
+        case CascadeSubscript_kind:
+            new = _copy_cascadesubscript(p, exp);
             break;
         case Subscript_kind:
             new = _copy_subscript(p, exp);
