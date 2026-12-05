@@ -6036,7 +6036,7 @@ codegen_cascade_expr(compiler *c, expr_ty e)
         ADDOP_I(c, loc, COPY, 1);
         expr_ty item = (expr_ty)asdl_seq_GET(e->v.Cascade.calls, i);
         if (item->kind == CascadeSubscript_kind) {
-            RETURN_IF_ERROR(check_subscripter(c, e->v.Cascade.base));
+            RETURN_IF_ERROR(check_subscripter(c, e->v.Cascade.base, 0));
             RETURN_IF_ERROR(
                 check_index(c, e->v.Cascade.base, item->v.CascadeSubscript.slice));
         }
