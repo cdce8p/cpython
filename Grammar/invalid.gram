@@ -40,7 +40,7 @@ invalid_kwarg:
 
 # IMPORTANT: Note that the "_without_invalid" suffix causes the rule to not call invalid rules under it
 expression_without_invalid[expr_ty]:
-    | a=coalesce 'if' b=coalesce 'else' c=expression { _PyAST_IfExp(b, a, c, EXTRA) }
+    | a=coalesce 'if' b=coalesce 'else' c=expression { _PyAST_IfExp(b, a, c, EXTRA_EXPR) }
     | coalesce
     | lambdef
 invalid_legacy_expression:
@@ -85,14 +85,21 @@ invalid_if_expression:
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use dict unpacking on only part of a conditional expression") }
 
 invalid_named_expression(memo):
+    | a=primary_none_aware ':=' expression {
+        RAISE_SYNTAX_ERROR_INVALID_TARGET(NONE_AWARE_TARGETS_ASSIGN_EXPR, a) }
     | a=expression ':=' expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
             a, "cannot use assignment expressions with %s", _PyPegen_get_expr_name(a)) }
     | a=NAME '=' b=bitwise_or !('='|':=') {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid syntax. Maybe you meant '==' or ':=' instead of '='?") }
+    | a=primary_none_aware '=' {
+        RAISE_SYNTAX_ERROR_INVALID_TARGET(NONE_AWARE_TARGETS, a) }
     | !(list|tuple|genexp|'True'|'None'|'False') a=bitwise_or b='=' bitwise_or !('='|':=') {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot assign to %s here. Maybe you meant '==' instead of '='?",
                                           _PyPegen_get_expr_name(a)) }
+
+primary_none_aware:
+    | a=primary { _PyPegen_primary_with_none_aware(a) }
 
 invalid_assignment:
     | a=invalid_ann_assign_target ':' expression {
@@ -108,6 +115,8 @@ invalid_assignment:
     | (star_targets '=')* a=star_expressions '=' {
         RAISE_SYNTAX_ERROR_INVALID_TARGET(STAR_TARGETS, a) }
     | (star_targets '=')* a=yield_expr '=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "assignment to yield expression not possible") }
+    | a=primary_none_aware augassign annotated_rhs {
+        RAISE_SYNTAX_ERROR_INVALID_TARGET(NONE_AWARE_TARGETS_AUG_ASSIGN, a) }
     | a=star_expressions augassign annotated_rhs {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
             a,
