@@ -3539,6 +3539,25 @@ class A:
             with self.subTest(f"out of range: {n=}"):
                 self._check_error(get_code(n), "too many statically nested blocks")
 
+    @support.cpython_only
+    def test_expression_with_many_nested_none_aware_blocks(self):
+        def get_code(n):
+            return textwrap.dedent(f"""
+                {"(" * n}{"a)." * n}b
+            """)
+
+        CO_MAXNONEAWAREBLOCKS = 12
+        MAX_NESTING = CO_MAXNONEAWAREBLOCKS + 1
+
+        for n in range(MAX_NESTING):
+            with self.subTest(f"within range: {n=}"):
+                compile(get_code(n), "<string>", "exec")
+
+        for n in range(MAX_NESTING, MAX_NESTING + 5):
+            with self.subTest(f"out of range: {n=}"):
+                self._check_error(get_code(n), "too many nested none aware blocks")
+
+
     def test_barry_as_flufl_with_syntax_errors(self):
         # The "barry_as_flufl" rule can produce some "bugs-at-a-distance" if
         # is reading the wrong token in the presence of syntax errors later
