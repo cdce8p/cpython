@@ -684,7 +684,8 @@ f'''__{
     def test_comparison(self):
         # Comparison
         self.check_tokenize("if 1 < 1 > 1 == 1 >= 5 <= 0x15 <= 0x12 != "
-                            "1 and 5 in 1 not in 1 is 1 or 5 is not 1: pass", """\
+                            "1 and 5 in 1 not in 1 is 1 or 5 is not 1 "
+                            "or None ?? 2: pass", """\
     NAME       'if'          (1, 0) (1, 2)
     NUMBER     '1'           (1, 3) (1, 4)
     OP         '<'           (1, 5) (1, 6)
@@ -715,8 +716,12 @@ f'''__{
     NAME       'is'          (1, 74) (1, 76)
     NAME       'not'         (1, 77) (1, 80)
     NUMBER     '1'           (1, 81) (1, 82)
-    OP         ':'           (1, 82) (1, 83)
-    NAME       'pass'        (1, 84) (1, 88)
+    NAME       'or'          (1, 83) (1, 85)
+    NAME       'None'        (1, 86) (1, 90)
+    OP         '??'          (1, 91) (1, 93)
+    NUMBER     '2'           (1, 94) (1, 95)
+    OP         ':'           (1, 95) (1, 96)
+    NAME       'pass'        (1, 97) (1, 101)
     """)
 
     def test_shift(self):
@@ -1246,6 +1251,23 @@ f'''
     OP         '<'           (1, 2) (1, 3)
     OP         '>'           (1, 3) (1, 4)
     NUMBER     '2'           (1, 5) (1, 6)
+""")
+
+    def test_conditional_assignment_tokens(self):
+        self.check_tokenize("a ??= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         '??='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
+""")
+        self.check_tokenize("a and= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         'and='        (1, 2) (1, 6)
+    NAME       'b'           (1, 7) (1, 8)
+""")
+        self.check_tokenize("a or= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OP         'or='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
 """)
 
 
@@ -1882,6 +1904,7 @@ class TestTokenize(TestCase):
         self.assertExactTypeEqual('->', token.RARROW)
         self.assertExactTypeEqual('@', token.AT)
         self.assertExactTypeEqual('@=', token.ATEQUAL)
+        self.assertExactTypeEqual('??', token.COALESCE)
 
         self.assertExactTypeEqual('a**2+b**2==c**2',
                                   tokenize.NAME, token.DOUBLESTAR, tokenize.NUMBER,
@@ -3113,7 +3136,8 @@ f'''__{
     def test_comparison(self):
 
         self.check_tokenize("if 1 < 1 > 1 == 1 >= 5 <= 0x15 <= 0x12 != "
-                            "1 and 5 in 1 not in 1 is 1 or 5 is not 1: pass", """\
+                            "1 and 5 in 1 not in 1 is 1 or 5 is not 1 "
+                            "or None ?? 2: pass", """\
     NAME       'if'          (1, 0) (1, 2)
     NUMBER     '1'           (1, 3) (1, 4)
     LESS       '<'           (1, 5) (1, 6)
@@ -3144,8 +3168,12 @@ f'''__{
     NAME       'is'          (1, 74) (1, 76)
     NAME       'not'         (1, 77) (1, 80)
     NUMBER     '1'           (1, 81) (1, 82)
-    COLON      ':'           (1, 82) (1, 83)
-    NAME       'pass'        (1, 84) (1, 88)
+    NAME       'or'          (1, 83) (1, 85)
+    NAME       'None'        (1, 86) (1, 90)
+    COALESCE   '??'          (1, 91) (1, 93)
+    NUMBER     '2'           (1, 94) (1, 95)
+    COLON      ':'           (1, 95) (1, 96)
+    NAME       'pass'        (1, 97) (1, 101)
     """)
 
     def test_additive(self):
@@ -3549,6 +3577,26 @@ async def f():
     EQUAL      '='           (6, 8) (6, 9)
     NUMBER     '2'           (6, 10) (6, 11)
     DEDENT     ''            (6, -1) (6, -1)
+    """)
+
+    def test_conditional_assignment(self):
+
+        self.check_tokenize("a ??= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    COALESCEEQUAL '??='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
+    """)
+
+        self.check_tokenize("a and= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    ANDEQUAL   'and='        (1, 2) (1, 6)
+    NAME       'b'           (1, 7) (1, 8)
+    """)
+
+        self.check_tokenize("a or= b", """\
+    NAME       'a'           (1, 0) (1, 1)
+    OREQUAL    'or='         (1, 2) (1, 5)
+    NAME       'b'           (1, 6) (1, 7)
     """)
 
     def test_unicode(self):
