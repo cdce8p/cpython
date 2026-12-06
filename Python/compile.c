@@ -930,7 +930,7 @@ _PyCompile_PushNATarget(compiler *c, location loc, expr_ty e, _PyJumpTargetLabel
 
     if (c->u->u_nnablocks > 0) {
         na = &c->u->u_none_aware_block[c->u->u_nnablocks - 1];
-        if (na->na_context == 1 && na->na_count == 0) {
+        if (na->na_context > 0 && na->na_count == 0) {
             // Reuse block created in _PyCompile_PushNABlock
             // but update jump target later.
             new_block = 1;
@@ -984,6 +984,13 @@ _PyCompile_TopNATarget(compiler *c) {
 int
 _PyCompile_PushNABlock(compiler *c, location loc) {
     nablockinfo *na;
+    if (c->u->u_nnablocks > 0) {
+        na = &c->u->u_none_aware_block[c->u->u_nnablocks - 1];
+        if (na->na_context > 0 && na->na_count == 0) {
+            na->na_context++;
+            return SUCCESS;
+        }
+    }
     na = _PyCompile_CreateNewNABlock(c, loc);
     if (na == NULL) {
         return ERROR;
@@ -994,11 +1001,13 @@ _PyCompile_PushNABlock(compiler *c, location loc) {
 
 void
 _PyCompile_PopNABlock(compiler *c) {
-#ifdef Py_DEBUG
     nablockinfo *na = &c->u->u_none_aware_block[c->u->u_nnablocks - 1];
-    assert(na->na_context == 1 && na->na_count == 0);
-#endif
-    c->u->u_nnablocks--;
+    assert(na->na_context > 0 && na->na_count == 0);
+    if (na->na_context > 1) {
+        na->na_context--;
+    } else {
+        c->u->u_nnablocks--;
+    }
 }
 
 bool
