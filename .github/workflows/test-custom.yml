@@ -31,4 +31,5 @@ jobs:
         run: |
           ./python -m test \
             test_ast test_grammar test_syntax test_patma \
-            test_unparse test_future_stmt.test_future
+            test_unparse test_future_stmt.test_future \
+            test_tokenize
