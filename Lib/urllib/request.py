@@ -1354,7 +1354,7 @@ class _ProxyTunnelResponse(io.BytesIO):
 class AbstractHTTPHandler(BaseHandler):
 
     def __init__(self, debuglevel=None):
-        self._debuglevel = debuglevel if debuglevel is not None else http.client.HTTPConnection.debuglevel
+        self._debuglevel = debuglevel ?? http.client.HTTPConnection.debuglevel
 
     def set_http_debuglevel(self, level):
         self._debuglevel = level

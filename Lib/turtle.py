@@ -1706,8 +1706,8 @@ class TNavigator:
 
         Includes no TPen references.
         """
-        new_x = x if x is not None else self._position[0]
-        new_y = y if y is not None else self._position[1]
+        new_x = x ?? self._position[0]
+        new_y = y ?? self._position[1]
         self._position = Vec2D(new_x, new_y)
 
     def forward(self, distance):
@@ -2805,8 +2805,8 @@ class RawTurtle(TPen, TNavigator):
                 self.pen(pendown=False)
             if was_filling and not fill_gap:
                 self.end_fill()
-            new_x = x if x is not None else self._position[0]
-            new_y = y if y is not None else self._position[1]
+            new_x = x ?? self._position[0]
+            new_y = y ?? self._position[1]
             if self.undobuffer:
                 self.undobuffer.push(("teleport", self._position))
             self._position = Vec2D(new_x, new_y)

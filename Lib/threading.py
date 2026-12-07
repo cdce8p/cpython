@@ -1508,8 +1508,8 @@ class Timer(Thread):
         Thread.__init__(self)
         self.interval = interval
         self.function = function
-        self.args = args if args is not None else []
-        self.kwargs = kwargs if kwargs is not None else {}
+        self.args = args ?? []
+        self.kwargs = kwargs ?? {}
         self.finished = Event()
 
     def cancel(self):

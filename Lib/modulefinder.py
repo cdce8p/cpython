@@ -131,8 +131,8 @@ class ModuleFinder:
         self.badmodules = {}
         self.debug = debug
         self.indent = 0
-        self.excludes = excludes if excludes is not None else []
-        self.replace_paths = replace_paths if replace_paths is not None else []
+        self.excludes = excludes ?? []
+        self.replace_paths = replace_paths ?? []
         self.processed_paths = []   # Used in debugging only
 
     def msg(self, level, str, *args):

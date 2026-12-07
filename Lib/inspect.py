@@ -641,7 +641,7 @@ def classify_class_attrs(cls):
             # unable to locate the attribute anywhere, most likely due to
             # buggy custom __dir__; discard and move on
             continue
-        obj = get_obj if get_obj is not None else dict_obj
+        obj = get_obj ?? dict_obj
         # Classify the object or its descriptor.
         if isinstance(dict_obj, (staticmethod, types.BuiltinMethodType)):
             kind = "static method"

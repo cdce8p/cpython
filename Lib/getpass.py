@@ -282,7 +282,7 @@ class _PasswordLineEditor:
         If *prev_len* is not specified, the current password length is used.
         """
         prompt_len = len(self.prompt)
-        clear_len = prev_len if prev_len is not None else len(self.password)
+        clear_len = prev_len ?? len(self.password)
         # Clear the entire line (prompt + password) and rewrite.
         self.stream.write('\r' + ' ' * (prompt_len + clear_len) + '\r')
         self.stream.write(self.prompt + self.echo_char * len(self.password))

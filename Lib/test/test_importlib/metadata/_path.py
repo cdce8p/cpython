@@ -100,7 +100,7 @@ class Recording:
 
     def __init__(self, loc=pathlib.PurePosixPath(), record=None):
         self.loc = loc
-        self.record = record if record is not None else []
+        self.record = record ?? []
 
     def __truediv__(self, other):
         return Recording(self.loc / other, self.record)

@@ -65,7 +65,7 @@ class TestCase(unittest.TestCase):
     def test_open_template(self, filename=None, protocol=None):
         os.mkdir(self.dirname)
         self.addCleanup(os_helper.rmtree, self.dirname)
-        s = shelve.open(filename=filename if filename is not None else self.fn,
+        s = shelve.open(filename=filename ?? self.fn,
                         protocol=protocol)
         try:
             s['key1'] = (1,2,3,4)
