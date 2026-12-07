@@ -50,7 +50,7 @@ def ast_repr_get_test_cases() -> list[str]:
 
 def ast_repr_update_snapshots() -> None:
     data = [repr(ast.parse(test)) for test in ast_repr_get_test_cases()]
-    AST_REPR_DATA_FILE.write_text("\n".join(data))
+    AST_REPR_DATA_FILE.write_text("\n".join([*data, ""]))
 
 
 class LazyImportTest(unittest.TestCase):
@@ -1227,7 +1227,7 @@ class AST_Tests(unittest.TestCase):
             compile(constant, "<test>", "eval")
 
     def test_repr(self) -> None:
-        snapshots = AST_REPR_DATA_FILE.read_text().split("\n")
+        snapshots = AST_REPR_DATA_FILE.read_text().strip().split("\n")
         for test, snapshot in zip(ast_repr_get_test_cases(), snapshots, strict=True):
             with self.subTest(test_input=test):
                 self.assertEqual(repr(ast.parse(test, optimize=False)), snapshot)
