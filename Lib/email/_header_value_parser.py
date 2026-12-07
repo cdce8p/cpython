@@ -3101,7 +3101,7 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         # Likewise for the trailing space.
         trailing_wsp = to_encode[-1]
         to_encode = to_encode[:-1]
-    new_last_ew = len(lines[-1]) if last_ew is None else last_ew
+    new_last_ew = last_ew ?? len(lines[-1])
 
     encode_as = 'utf-8' if charset == 'us-ascii' else charset
 

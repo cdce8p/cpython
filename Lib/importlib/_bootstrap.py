@@ -794,7 +794,7 @@ def module_from_spec(spec):
 
 def _module_repr_from_spec(spec):
     """Return the repr to use for the module."""
-    name = '?' if spec.name is None else spec.name
+    name = spec.name ?? '?'
     if spec.origin is None:
         loader = spec.loader
         if loader is None:

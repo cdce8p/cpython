@@ -488,7 +488,7 @@ class IntTestCases(unittest.TestCase):
                     int(s, base)
             self.assertEqual(cm.exception.args[0],
                 "invalid literal for int() with base %d: %r" %
-                (10 if base is None else base, s))
+                (base ?? 10, s))
 
         check('\xbd')
         check('123\xbd')

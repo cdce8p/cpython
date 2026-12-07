@@ -76,10 +76,7 @@ class SpillColumn:
                  buffer_bytes=None):
         self.path = os.path.join(directory, basename)
         self.buffer = bytearray()
-        self._buffer_bytes = (
-            DEFAULT_SPILL_BUFFER_BYTES if buffer_bytes is None
-            else buffer_bytes
-        )
+        self._buffer_bytes = buffer_bytes ?? DEFAULT_SPILL_BUFFER_BYTES
 
     def append(self, value):
         self.buffer += (_JSON_ENCODER.encode(value) + "\n").encode("utf-8")

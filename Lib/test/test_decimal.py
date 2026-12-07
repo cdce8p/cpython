@@ -4626,9 +4626,9 @@ class Coverage:
     @contextlib.contextmanager
     def unbound_context(self, prec=None, Emax=None, Emin=None):
         with self.decimal.localcontext() as c:
-            c.prec = self.decimal.MAX_PREC if prec is None else prec
-            c.Emax = self.decimal.MAX_EMAX if Emax is None else Emax
-            c.Emin = self.decimal.MIN_EMIN if Emin is None else Emin
+            c.prec = prec ?? self.decimal.MAX_PREC
+            c.Emax = Emax ?? self.decimal.MAX_EMAX
+            c.Emin = Emin ?? self.decimal.MIN_EMIN
             c.traps[self.decimal.Inexact] = 1
             yield c
 

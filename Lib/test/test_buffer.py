@@ -762,7 +762,7 @@ def rslices_ndim(ndim, shape, iterations=5):
 
 def rpermutation(iterable, r=None):
     pool = tuple(iterable)
-    r = len(pool) if r is None else r
+    r = r ?? len(pool)
     yield tuple(sample(pool, r))
 
 def ndarray_print(nd):

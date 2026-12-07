@@ -1486,8 +1486,8 @@ class CommandLineTestCase(unittest.TestCase):
         self.addCleanup(os_helper.unlink, self.tls_password_file)
 
     def invoke_httpd(self, *args, stdout=None, stderr=None):
-        stdout = StringIO() if stdout is None else stdout
-        stderr = StringIO() if stderr is None else stderr
+        stdout = stdout ?? StringIO()
+        stderr = stderr ?? StringIO()
         with contextlib.redirect_stdout(stdout), \
             contextlib.redirect_stderr(stderr):
             server._main(args)

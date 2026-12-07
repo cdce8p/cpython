@@ -353,7 +353,7 @@ class FrameSummary:
         """
         self.filename = filename
         self.lineno = lineno
-        self.end_lineno = lineno if end_lineno is None else end_lineno
+        self.end_lineno = end_lineno ?? lineno
         self.colno = colno
         self.end_colno = end_colno
         self.name = name
