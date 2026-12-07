@@ -6195,7 +6195,7 @@ def setUpModule():
     init(C)
     init(P)
     global TEST_ALL
-    TEST_ALL = ARITH if ARITH is not None else is_resource_enabled('decimal')
+    TEST_ALL = ARITH ?? is_resource_enabled('decimal')
 
 def tearDownModule():
     if C: C.setcontext(ORIGINAL_CONTEXT[C].copy())

@@ -3976,12 +3976,12 @@ class Context(object):
         except NameError:
             pass
 
-        self.prec = prec if prec is not None else dc.prec
-        self.rounding = rounding if rounding is not None else dc.rounding
-        self.Emin = Emin if Emin is not None else dc.Emin
-        self.Emax = Emax if Emax is not None else dc.Emax
-        self.capitals = capitals if capitals is not None else dc.capitals
-        self.clamp = clamp if clamp is not None else dc.clamp
+        self.prec = prec ?? dc.prec
+        self.rounding = rounding ?? dc.rounding
+        self.Emin = Emin ?? dc.Emin
+        self.Emax = Emax ?? dc.Emax
+        self.capitals = capitals ?? dc.capitals
+        self.clamp = clamp ?? dc.clamp
 
         if _ignored_flags is None:
             self._ignored_flags = []

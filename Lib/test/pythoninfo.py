@@ -409,8 +409,7 @@ def collect_pwd(info_add):
     except KeyError:
         entry = None
 
-    info_add('pwd.getpwuid(%s)'% uid,
-             entry if entry is not None else '<KeyError>')
+    info_add('pwd.getpwuid(%s)'% uid, entry ?? '<KeyError>')
 
     if entry is None:
         # there is nothing interesting to read if the current user identifier
