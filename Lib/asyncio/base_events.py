@@ -1249,7 +1249,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         try:
             sock.setblocking(False)
-            context = context if context is not None else contextvars.copy_context()
+            context = context ?? contextvars.copy_context()
 
             protocol = protocol_factory()
             waiter = self.create_future()

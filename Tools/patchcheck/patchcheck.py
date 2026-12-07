@@ -116,7 +116,7 @@ def get_git_remote_default_branch(remote_name):
 
 
 @status("Getting base branch for PR",
-        info=lambda x: x if x is not None else "not a PR branch")
+        info=lambda x: x ?? "not a PR branch")
 def get_base_branch():
     if not os.path.exists(os.path.join(SRCDIR, '.git')):
         # Not a git checkout, so there's no base branch
