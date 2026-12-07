@@ -1053,7 +1053,7 @@ class DisTests(DisTestBase):
     @requires_debug_ranges()
     def test_dis_with_all_positions(self):
         def format_instr_positions(instr):
-            values = tuple('?' if p is None else p for p in instr.positions)
+            values = tuple(p ?? '?' for p in instr.positions)
             return '%s:%s-%s:%s' % (values[0], values[2], values[1], values[3])
 
         instrs = list(dis.get_instructions(_f))

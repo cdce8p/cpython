@@ -485,8 +485,7 @@ class _GetXIDataTests(unittest.TestCase):
                 got = self._get_roundtrip(obj, mode)
                 if got is obj:
                     continue
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(type(got), expecttype ?? type(obj))
                 self.assert_equal_or_equalish(got, obj)
 
     def assert_roundtrip_equal_not_identical(self, values, *,
@@ -496,8 +495,7 @@ class _GetXIDataTests(unittest.TestCase):
             with self.subTest(repr(obj)):
                 got = self._get_roundtrip(obj, mode)
                 self.assertIsNot(got, obj)
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(type(got), expecttype ?? type(obj))
                 self.assert_equal_or_equalish(got, obj)
 
     def assert_roundtrip_not_equal(self, values, *,
@@ -507,8 +505,7 @@ class _GetXIDataTests(unittest.TestCase):
             with self.subTest(repr(obj)):
                 got = self._get_roundtrip(obj, mode)
                 self.assertIsNot(got, obj)
-                self.assertIs(type(got),
-                              type(obj) if expecttype is None else expecttype)
+                self.assertIs(type(got), expecttype ?? type(obj))
                 self.assertNotEqual(got, obj)
 
     def assert_not_shareable(self, values, exctype=None, *, mode=None):

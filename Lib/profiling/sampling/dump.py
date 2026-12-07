@@ -66,7 +66,7 @@ def _location_field(location, index, default=None):
         value = location[index]
     except (IndexError, TypeError):
         return default
-    return default if value is None else value
+    return value ?? default
 
 
 def _status_text(status):

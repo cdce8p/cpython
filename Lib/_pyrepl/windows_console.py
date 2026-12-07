@@ -411,10 +411,8 @@ class WindowsConsole(Console):
         scroll_rect = SMALL_RECT()
         scroll_rect.Top = SHORT(top)
         scroll_rect.Bottom = SHORT(bottom)
-        scroll_rect.Left = SHORT(0 if left is None else left)
-        scroll_rect.Right = SHORT(
-            self.getheightwidth()[1] - 1 if right is None else right
-        )
+        scroll_rect.Left = SHORT(left ?? 0)
+        scroll_rect.Right = SHORT(right ?? self.getheightwidth()[1] - 1)
         destination_origin = _COORD()
         fill_info = CHAR_INFO()
         fill_info.UnicodeChar = " "
