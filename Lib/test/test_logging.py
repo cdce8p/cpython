@@ -5320,7 +5320,7 @@ class ModuleLevelMiscTest(BaseTest):
         record = recording.records[0]
         self.assertEqual(record.getMessage(), "test me: %r" % recording)
 
-        expected_level = level if level is not None else getattr(logging, method.upper())
+        expected_level = level ?? getattr(logging, method.upper())
         self.assertEqual(record.levelno, expected_level)
 
         # basicConfig was not called!

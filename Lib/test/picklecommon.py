@@ -167,7 +167,7 @@ class REX_six(object):
     the reduce protocol.
     """
     def __init__(self, items=None):
-        self.items = items if items is not None else []
+        self.items = items ?? []
     def __eq__(self, other):
         return type(self) is type(other) and self.items == other.items
     def append(self, item):
@@ -180,7 +180,7 @@ class REX_seven(object):
     the reduce protocol.
     """
     def __init__(self, table=None):
-        self.table = table if table is not None else {}
+        self.table = table ?? {}
     def __eq__(self, other):
         return type(self) is type(other) and self.table == other.table
     def __setitem__(self, key, value):

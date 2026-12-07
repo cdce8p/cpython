@@ -380,7 +380,7 @@ def cmd_analyze(filenames, *,
                 formats=FORMATS,
                 **kwargs
                 ):
-    verbosity = verbosity if verbosity is not None else 3
+    verbosity = verbosity ?? 3
 
     try:
         do_fmt = formats[fmt]
