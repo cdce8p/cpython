@@ -1728,7 +1728,7 @@ def render_text_signature(
     at which the signature is wrapped, None disables wrapping.
     """
     lines = []
-    lines.append(f.displayname if name is None else name)
+    lines.append(name ?? f.displayname)
     if f.forced_text_signature:
         lines.append(f.forced_text_signature)
     elif f.kind in ACCESSORS:

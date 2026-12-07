@@ -80,7 +80,7 @@ class WheelEventTest(unittest.TestCase):
     def scroll(self, event, widget=None):
         "Return the arguments of the yview call."
         self.assertEqual(util.wheel_event(event, widget), 'break')
-        scrolled = event.widget if widget is None else widget
+        scrolled = widget ?? event.widget
         scrolled.yview.assert_called_once()
         return scrolled.yview.call_args.args
 

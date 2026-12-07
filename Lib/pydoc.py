@@ -499,7 +499,7 @@ class Doc:
 
     def getdocloc(self, object, basedir=None):
         """Return the location of module docs or None"""
-        basedir = self.STDLIB_DIR if basedir is None else basedir
+        basedir = basedir ?? self.STDLIB_DIR
         docloc = os.environ.get("PYTHONDOCS", self.PYTHONDOCS)
 
         if (self._is_stdlib_module(object, basedir) and
@@ -532,7 +532,7 @@ class Doc:
         return '' if value is None else str(value)
 
     def _is_stdlib_module(self, object, basedir=None):
-        basedir = self.STDLIB_DIR if basedir is None else basedir
+        basedir = basedir ?? self.STDLIB_DIR
 
         try:
             file = inspect.getabsfile(object)

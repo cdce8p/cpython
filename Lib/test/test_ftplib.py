@@ -677,10 +677,10 @@ class TestFTPClass(TestCase):
             self.server.handler_instance.next_data = data
 
         def test_entry(line, type=None, perm=None, unique=None, name=None):
-            type = 'type' if type is None else type
-            perm = 'perm' if perm is None else perm
-            unique = 'unique' if unique is None else unique
-            name = 'name' if name is None else name
+            type = type ?? 'type'
+            perm = perm ?? 'perm'
+            unique = unique ?? 'unique'
+            name = name ?? 'name'
             set_data(line)
             _name, facts = next(self.client.mlsd())
             self.assertEqual(_name, name)

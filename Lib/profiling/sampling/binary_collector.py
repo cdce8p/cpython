@@ -89,7 +89,7 @@ class BinaryCollector(Collector):
         self._writer = _remote_debugging.BinaryWriter(
             filename, sample_interval_usec, start_time_us,
             compression=compression_type,
-            mode=-1 if mode is None else mode,
+            mode=mode ?? -1,
             capture_features=encode_capture_config(capture_config),
         )
 

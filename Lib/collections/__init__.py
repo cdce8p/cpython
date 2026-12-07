@@ -1530,8 +1530,8 @@ class UserString(_collections_abc.Sequence):
         return self.__class__(self.data.removesuffix(suffix))
 
     def encode(self, encoding='utf-8', errors='strict'):
-        encoding = 'utf-8' if encoding is None else encoding
-        errors = 'strict' if errors is None else errors
+        encoding = encoding ?? 'utf-8'
+        errors = errors ?? 'strict'
         return self.data.encode(encoding, errors)
 
     def endswith(self, suffix, start=0, end=_sys.maxsize):

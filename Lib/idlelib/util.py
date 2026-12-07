@@ -110,7 +110,7 @@ def wheel_event(event, widget=None):
     """
     up = event.num == 4 if event.num in (4, 5) else event.delta > 0
     lines = -5 if up else 5
-    widget = event.widget if widget is None else widget
+    widget = widget ?? event.widget
     widget.yview('scroll', lines, 'units')
     return 'break'
 

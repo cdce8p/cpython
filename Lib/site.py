@@ -267,10 +267,7 @@ class StartupState:
         as new paths are recorded; pass a fresh set per StartupState if
         isolation across instances is required.
         """
-        self._known_paths = (
-            _init_pathinfo()
-            if known_paths is None
-            else known_paths)
+        self._known_paths = known_paths ?? _init_pathinfo()
         self._processed_sitedirs = set()
         # The sys.path append ledger.  This is a list of 2-tuples of the form
         # (pthfile, path) where `pthfile` is the .pth file which is extending

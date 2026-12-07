@@ -50,7 +50,7 @@ class EnvBuilder:
                  upgrade_deps=False, *, scm_ignore_files=frozenset()):
         self.system_site_packages = system_site_packages
         self.clear = clear
-        self.symlinks = os.name != 'nt' if symlinks is None else symlinks
+        self.symlinks = symlinks ?? os.name != 'nt'
         self.upgrade = upgrade
         self.with_pip = with_pip
         self.orig_prompt = prompt

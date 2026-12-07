@@ -1829,8 +1829,8 @@ class TestBinaryFormatValidation(BinaryFormatTestBase):
                                     for thread in range(1, stream_count + 1))
         columns = (
             stream_table,
-            b"\x00" * num_samples if stream_ids is None else stream_ids,
-            b"\x00" * num_samples if residuals is None else residuals,
+            stream_ids ?? b"\x00" * num_samples,
+            residuals ?? b"\x00" * num_samples,
             statuses,
             instructions,
             frame_ids,

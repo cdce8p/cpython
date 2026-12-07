@@ -382,7 +382,7 @@ class TestBasicOps(unittest.TestCase):
             'Pure python version shown in the docs'
             pool = tuple(iterable)
             n = len(pool)
-            r = n if r is None else r
+            r = r ?? n
             if r > n:
                 return
             indices = list(range(n))
@@ -406,7 +406,7 @@ class TestBasicOps(unittest.TestCase):
             'Pure python version shown in the docs'
             pool = tuple(iterable)
             n = len(pool)
-            r = n if r is None else r
+            r = r ?? n
             for indices in product(range(n), repeat=r):
                 if len(set(indices)) == r:
                     yield tuple(pool[i] for i in indices)
@@ -1665,7 +1665,7 @@ class TestPurePythonRoughEquivalents(unittest.TestCase):
             # [k for k, g in groupby('AAAABBBCCDAABBB')] → A B C D A B
             # [list(g) for k, g in groupby('AAAABBBCCD')] → AAAA BBB CC D
 
-            keyfunc = (lambda x: x) if key is None else key
+            keyfunc = key ?? (lambda x: x)
             iterator = iter(iterable)
             exhausted = False
 
@@ -1807,9 +1807,9 @@ class TestPurePythonRoughEquivalents(unittest.TestCase):
         # islice('ABCDEFG', 0, None, 2) → A C E G
 
         s = slice(*args)
-        start = 0 if s.start is None else s.start
+        start = s.start ?? 0
         stop = s.stop
-        step = 1 if s.step is None else s.step
+        step = s.step ?? 1
         if start < 0 or (stop is not None and stop < 0) or step <= 0:
             raise ValueError
 

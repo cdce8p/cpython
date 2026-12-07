@@ -292,7 +292,7 @@ class SocketEINTRTest(EINTRBaseTest):
             while written < len(data):
                 sent = send_func(wr, memoryview(data)[written:])
                 # sendall() returns None
-                written += len(data) if sent is None else sent
+                written += sent ?? len(data)
             self.assertEqual(proc.wait(), 0)
 
     def test_send(self):

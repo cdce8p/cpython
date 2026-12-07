@@ -28,4 +28,4 @@ def none_as(value, replacement=None):
     >>> none_as('bar', 'foo')
     'bar'
     """
-    return replacement if value is None else value
+    return value ?? replacement

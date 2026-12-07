@@ -51,7 +51,7 @@ class FormatParagraph:
 
         The length limit parameter is for testing with a known value.
         """
-        limit = self.max_width if limit is None else limit
+        limit = limit ?? self.max_width
         text = self.editwin.text
         first, last = self.editwin.get_selection_indices()
         if first and last:

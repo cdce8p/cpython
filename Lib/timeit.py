@@ -75,7 +75,7 @@ class Timer:
         """Constructor.  See class doc string."""
         self.timer = timer
         local_ns = {}
-        global_ns = _globals() if globals is None else globals
+        global_ns = globals ?? _globals()
         init = ''
         if isinstance(setup, str):
             # Check that the code can be compiled outside a function
