@@ -190,8 +190,8 @@ class Context(object):
 
     def __init__(self, c_ctx=None, p_ctx=None):
         """Initialization is from the C context"""
-        self.c = C.getcontext() if c_ctx is None else c_ctx
-        self.p = P.getcontext() if p_ctx is None else p_ctx
+        self.c = c_ctx ?? C.getcontext()
+        self.p = p_ctx ?? P.getcontext()
         self.p.prec = self.c.prec
         self.p.Emin = self.c.Emin
         self.p.Emax = self.c.Emax

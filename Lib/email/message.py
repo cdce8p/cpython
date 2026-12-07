@@ -185,7 +185,7 @@ class Message:
         Unicode "unknown character" code points.
         """
         from email.generator import Generator
-        policy = self.policy if policy is None else policy
+        policy = policy ?? self.policy
         fp = StringIO()
         g = Generator(fp,
                       mangle_from_=False,
@@ -208,7 +208,7 @@ class Message:
         the message instance is used.
         """
         from email.generator import BytesGenerator
-        policy = self.policy if policy is None else policy
+        policy = policy ?? self.policy
         fp = BytesIO()
         g = BytesGenerator(fp, mangle_from_=False, policy=policy)
         g.flatten(self, unixfrom=unixfrom)
@@ -1006,7 +1006,7 @@ class MIMEPart(Message):
         is not specified the policy associated with the message instance is
         used.
         """
-        policy = self.policy if policy is None else policy
+        policy = policy ?? self.policy
         if maxheaderlen is None:
             maxheaderlen = policy.max_line_length
         return super().as_string(unixfrom, maxheaderlen, policy)

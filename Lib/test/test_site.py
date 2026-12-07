@@ -1001,7 +1001,7 @@ class StartFileTests(unittest.TestCase):
         primary tmpdir (e.g. a nested user-site).
         """
         basename = f"{name}.start"
-        filepath = os.path.join(self.tmpdir if basedir is None else basedir, basename)
+        filepath = os.path.join(basedir ?? self.tmpdir, basename)
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
         return basename
@@ -1014,7 +1014,7 @@ class StartFileTests(unittest.TestCase):
         primary tmpdir (e.g. a nested user-site).
         """
         basename = f"{name}.pth"
-        filepath = os.path.join(self.tmpdir if basedir is None else basedir, basename)
+        filepath = os.path.join(basedir ?? self.tmpdir, basename)
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
         return basename
@@ -1044,7 +1044,7 @@ class StartFileTests(unittest.TestCase):
     def _all_entrypoints(self, state=None):
         """Flatten state._entrypoints into a list of (filename, entry) tuples."""
         result = []
-        state = self.state if state is None else state
+        state = state ?? self.state
         for filename, entries in state._entrypoints.items():
             for entry in entries:
                 result.append((filename, entry))

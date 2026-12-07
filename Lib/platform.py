@@ -249,7 +249,7 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
                 if musl_sover and (not ver or V(musl_sover) > V(ver)):
                     ver = musl_sover
             pos = m.end()
-    return lib, version if ver is None else ver
+    return lib, ver ?? version
 
 def _norm_version(version, build=''):
 

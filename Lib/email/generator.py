@@ -92,7 +92,7 @@ class Generator:
         # from the msg, and _encoded_XXX constants for operating on data that
         # has already been converted (to bytes in the BytesGenerator) and
         # inserted into a temporary buffer.
-        policy = msg.policy if self.policy is None else self.policy
+        policy = self.policy ?? msg.policy
         if linesep is not None:
             policy = policy.clone(linesep=linesep)
         if self.maxheaderlen is not None:

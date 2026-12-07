@@ -680,7 +680,7 @@ class catch_warnings(object):
 
         """
         self._record = record
-        self._module = sys.modules['warnings'] if module is None else module
+        self._module = module ?? sys.modules['warnings']
         self._entered = False
         if action is None:
             self._filter = None

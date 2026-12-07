@@ -24,7 +24,7 @@ class TestGeneratorBase:
     policy = policy.default
 
     def msgmaker(self, msg, policy=None):
-        policy = self.policy if policy is None else policy
+        policy = policy ?? self.policy
         return self.msgfunc(msg, policy=policy)
 
     refold_long_expected = {

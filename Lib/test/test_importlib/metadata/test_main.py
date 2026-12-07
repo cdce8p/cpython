@@ -230,9 +230,7 @@ class MultipleVersionsTests(fixtures.OnSysPath, fixtures.SiteDir, unittest.TestC
         """
         return {
             f'{name}-{version}.dist-info': (
-                {'METADATA': f'Name: {name}\nVersion: {version}\n'}
-                if files is None
-                else files
+                files ?? {'METADATA': f'Name: {name}\nVersion: {version}\n'}
             ),
         }
 

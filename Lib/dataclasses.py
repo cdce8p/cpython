@@ -934,7 +934,7 @@ def _hash_set_none(cls, fields, func_builder):
     cls.__hash__ = None
 
 def _hash_add(cls, fields, func_builder):
-    flds = [f for f in fields if (f.compare if f.hash is None else f.hash)]
+    flds = [f for f in fields if (f.hash ?? f.compare)]
     self_tuple = _tuple_str('self', flds)
     func_builder.add_fn('__hash__',
                         ('self',),

@@ -1620,7 +1620,7 @@ class TestMIMEAudio(unittest.TestCase):
             'au': 'basic',
         }.items():
             self._make_audio(ext)
-            subtype = ext if subtype is None else subtype
+            subtype = subtype ?? ext
             self.assertEqual(self._au.get_content_type(), f'audio/{subtype}')
 
     def test_encoding(self):
@@ -1681,7 +1681,7 @@ class TestMIMEImage(unittest.TestCase):
             'xbm': None,
         }.items():
             self._make_image(ext)
-            subtype = ext if subtype is None else subtype
+            subtype = subtype ?? ext
             self.assertEqual(self._im.get_content_type(), f'image/{subtype}')
 
     def test_encoding(self):
