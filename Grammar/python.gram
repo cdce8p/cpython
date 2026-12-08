@@ -576,7 +576,7 @@ capture_pattern[pattern_ty]:
     | target=pattern_capture_target { _PyAST_MatchAs(NULL, target->v.Name.id, EXTRA) }
 
 pattern_capture_target[expr_ty]:
-    | !"_" name=NAME !('.' | '(' | '=') {
+    | !"_" name=NAME !('.' | '(' | '=' | NAME) {
         _PyPegen_set_expr_context(p, name, Store) }
 
 wildcard_pattern[pattern_ty]:
@@ -585,6 +585,7 @@ wildcard_pattern[pattern_ty]:
 value_pattern[pattern_ty]:
     | attr=attr !('.' | '(' | '=') { _PyAST_MatchValue(attr, EXTRA) }
     | '.' name=NAME !('.' | '(' | '=') {_PyAST_MatchValue(name, EXTRA) }
+    | ("lookup" | "use") a=name_or_attr !('.' | '(' | '=') { _PyAST_MatchValue(a, EXTRA) }
 
 attr[expr_ty]:
     | value=name_or_attr '.' attr=NAME {
@@ -641,7 +642,7 @@ items_pattern[asdl_seq*]:
     | ','.key_value_pattern+
 
 key_value_pattern[KeyPatternPair*]:
-    | key=(literal_expr | attr | '.' name=NAME { name }) ':' pattern=pattern {
+    | key=(literal_expr | attr | '.' name=NAME { name } | ("lookup" | "use") a=name_or_attr { a }) ':' pattern=pattern {
         _PyPegen_key_pattern_pair(p, key, pattern) }
 
 double_star_pattern[expr_ty]:
