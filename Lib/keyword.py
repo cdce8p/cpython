@@ -57,8 +57,10 @@ softkwlist = [
     '_',
     'case',
     'lazy',
+    'lookup',
     'match',
-    'type'
+    'type',
+    'use'
 ]
 
 iskeyword = frozenset(kwlist).__contains__
