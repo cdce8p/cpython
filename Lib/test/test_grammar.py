@@ -2113,6 +2113,44 @@ class GrammarTests(unittest.TestCase):
             case _:
                 self.fail("should have matched the first pattern")
 
+        # ---
+        match 2:
+            case lookup var:
+                pass
+            case _:
+                self.fail("should have matched 'var'")
+
+        match {"a": 2}:
+            case {"a": lookup var}:
+                pass
+            case _:
+                self.fail("should have matched the first pattern")
+
+        match {2: 2}:
+            case {lookup var: 2}:
+                pass
+            case _:
+                self.fail("should have matched the first pattern")
+
+        # ---
+        match 2:
+            case use var:
+                pass
+            case _:
+                self.fail("should have matched 'var'")
+
+        match {"a": 2}:
+            case {"a": use var}:
+                pass
+            case _:
+                self.fail("should have matched the first pattern")
+
+        match {2: 2}:
+            case {use var: 2}:
+                pass
+            case _:
+                self.fail("should have matched the first pattern")
+
 
 if __name__ == '__main__':
     unittest.main()
