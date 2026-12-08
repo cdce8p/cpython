@@ -50,7 +50,7 @@ kwlist = [
     'try',
     'while',
     'with',
-    'yield'
+    'yield',
 ]
 
 softkwlist = [
@@ -58,7 +58,7 @@ softkwlist = [
     'case',
     'lazy',
     'match',
-    'type'
+    'type',
 ]
 
 iskeyword = frozenset(kwlist).__contains__
