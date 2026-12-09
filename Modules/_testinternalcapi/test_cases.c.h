@@ -10831,7 +10831,7 @@
             INSTRUCTION_STATS(MATCH_CLASS_GET_OPT_ATTR);
             _PyStackRef subject;
             _PyStackRef attr;
-            _PyStackRef res;
+            _PyStackRef r;
             subject = stack_pointer[-1];
             PyObject *name = GETITEM(FRAME_CO_NAMES, oparg);
             assert(PyUnicode_CheckExact(name));
@@ -10839,21 +10839,19 @@
             PyObject *attr_o;
             _PyFrame_SetStackPointer(frame, stack_pointer);
             _PyFrame_StackPointerValidate(frame);
-            (void)PyObject_GetOptionalAttr(subject_o, name, &attr_o);
+            int res = PyObject_GetOptionalAttr(subject_o, name, &attr_o);
             _PyFrame_StackPointerInvalidate(frame);
-            if (attr_o) {
-                assert(!_PyErr_Occurred(tstate));
+            if (res > 0) {
                 attr = PyStackRef_FromPyObjectSteal(attr_o);
-                res = PyStackRef_True;
+                r = PyStackRef_True;
+            } else if (res == 0) {
+                attr = PyStackRef_None;
+                r = PyStackRef_False;
             } else {
-                if (_PyErr_Occurred(tstate)) {
-                    JUMP_TO_LABEL(error);
-                }
-                attr = PyStackRef_FromPyObjectSteal(Py_None);
-                res = PyStackRef_False;
+                JUMP_TO_LABEL(error);
             }
             stack_pointer[0] = attr;
-            stack_pointer[1] = res;
+            stack_pointer[1] = r;
             stack_pointer += 2;
             ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
             DISPATCH();

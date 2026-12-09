@@ -14399,7 +14399,7 @@
             ASSERT_WITHIN_STACK_BOUNDS_IGNORING_CACHE(__FILE__, __LINE__);
             _PyStackRef subject;
             _PyStackRef attr;
-            _PyStackRef res;
+            _PyStackRef r;
             _PyStackRef _stack_item_0 = _tos_cache0;
             oparg = CURRENT_OPARG();
             subject = _stack_item_0;
@@ -14412,21 +14412,19 @@
             ASSERT_WITHIN_STACK_BOUNDS(__FILE__, __LINE__);
             _PyFrame_SetStackPointer(frame, stack_pointer);
             _PyFrame_StackPointerValidate(frame);
-            (void)PyObject_GetOptionalAttr(subject_o, name, &attr_o);
+            int res = PyObject_GetOptionalAttr(subject_o, name, &attr_o);
             _PyFrame_StackPointerInvalidate(frame);
-            if (attr_o) {
-                assert(!_PyErr_Occurred(tstate));
+            if (res > 0) {
                 attr = PyStackRef_FromPyObjectSteal(attr_o);
-                res = PyStackRef_True;
+                r = PyStackRef_True;
+            } else if (res == 0) {
+                attr = PyStackRef_None;
+                r = PyStackRef_False;
             } else {
-                if (_PyErr_Occurred(tstate)) {
-                    SET_CURRENT_CACHED_VALUES(0);
-                    JUMP_TO_ERROR();
-                }
-                attr = PyStackRef_FromPyObjectSteal(Py_None);
-                res = PyStackRef_False;
+                SET_CURRENT_CACHED_VALUES(0);
+                JUMP_TO_ERROR();
             }
-            _tos_cache2 = res;
+            _tos_cache2 = r;
             _tos_cache1 = attr;
             _tos_cache0 = subject;
             SET_CURRENT_CACHED_VALUES(3);

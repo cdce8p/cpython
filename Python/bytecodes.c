@@ -3658,20 +3658,20 @@ dummy_func(
             len = PyStackRef_FromPyObjectSteal(len_o);
         }
 
-        inst(MATCH_CLASS_GET_OPT_ATTR, (subject -- subject, attr, res)) {
+        inst(MATCH_CLASS_GET_OPT_ATTR, (subject -- subject, attr, r)) {
             PyObject *name = GETITEM(FRAME_CO_NAMES, oparg);
             assert(PyUnicode_CheckExact(name));
             PyObject *subject_o = PyStackRef_AsPyObjectBorrow(subject);
             PyObject *attr_o;
-            (void)PyObject_GetOptionalAttr(subject_o, name, &attr_o);
-            if (attr_o) {
-                assert(!_PyErr_Occurred(tstate));  // Success!
+            int res = PyObject_GetOptionalAttr(subject_o, name, &attr_o);
+            if (res > 0) {  // Attribute found
                 attr = PyStackRef_FromPyObjectSteal(attr_o);
-                res = PyStackRef_True;
+                r = PyStackRef_True;
+            } else if (res == 0) {  // Not found
+                attr = PyStackRef_None;
+                r = PyStackRef_False;
             } else {
-                ERROR_IF(_PyErr_Occurred(tstate));  // Error!
-                attr = PyStackRef_FromPyObjectSteal(Py_None);  // No attribute found!
-                res = PyStackRef_False;
+                ERROR_IF(true);
             }
         }
 
