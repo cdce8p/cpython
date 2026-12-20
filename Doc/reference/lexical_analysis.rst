@@ -1590,4 +1590,3 @@ is also available in the :mod:`!token` module documentation.
 
 A sequence of three consecutive periods (``...``) has a special
 meaning as an :py:data:`Ellipsis` literal.
-
