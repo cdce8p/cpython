@@ -16,6 +16,7 @@ jobs:
           python-version: 3.15
       - name: Build macOS
         run: |
+          mkdir -p ~/Universal/other-sources
           cd Mac/BuildScript/
           python3.15 build-installer.py \
             --universal-archs=universal2 \
