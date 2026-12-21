@@ -1,0 +1,22 @@
+name: Build macOS
+
+on:
+  push:
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-26
+    env:
+      FORCE_COLOR: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: 3.15
+      - name: Build macOS
+        run: |
+          cd Mac/BuildScript/
+          python3.15 build-installer.py \
+            --universal-archs=universal2 \
+            --dep-target=10.9
