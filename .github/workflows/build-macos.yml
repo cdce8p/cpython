@@ -21,3 +21,7 @@ jobs:
           python3.15 build-installer.py \
             --universal-archs=universal2 \
             --dep-target=10.9
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: /tmp/_py
