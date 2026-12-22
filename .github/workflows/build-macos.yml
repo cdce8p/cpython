@@ -21,12 +21,17 @@ jobs:
           python3.15 build-installer.py \
             --universal-archs=universal2 \
             --dep-target=10.15
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          path: /tmp/_py
       - name: Upload diskimage
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           path: /tmp/_py/diskimage
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: /tmp/_py/installer
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: /tmp/_py
