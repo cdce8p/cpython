@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p ~/Universal/other-sources
           cd Mac/BuildScript/
-          python3.15 build-installer.py \
+          SDK_TOOLS_BIN="$(dirname "$(which python3.15)")" python3.15 build-installer.py \
             --universal-archs=universal2 \
             --dep-target=10.15
       - name: Upload diskimage
