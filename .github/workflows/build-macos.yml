@@ -25,3 +25,8 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           path: /tmp/_py
+      - name: Upload diskimage
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: /tmp/_py/diskimage
