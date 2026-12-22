@@ -21,17 +21,35 @@ jobs:
           SDK_TOOLS_BIN="$(dirname "$(which python3.15)")" python3.15 build-installer.py \
             --universal-archs=universal2 \
             --dep-target=10.15
+      - name: Build flat pkg
+        run: |
+          MPKG="/tmp/_py/installer/Python.mpkg"
+          PKGS=$(for p in "$MPKG/Contents/Packages/"*.pkg; do echo --package "$p"; done)
+          productbuild --synthesize $PKGS /tmp/Distribution.xml
+          productbuild \
+            --distribution /tmp/Distribution.xml \
+            --resources "$MPKG/Contents/Resources" \
+            --package-path "$MPKG/Contents/Packages" \
+            /tmp/Python-macos.pkg
+      - name: Upload pkg file
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: python-macos-pkg
+          path: /tmp/Python-macos.pkg
       - name: Upload diskimage
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
+          name: python-dmg
           path: /tmp/_py/diskimage
       - name: Upload installer
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
+          name: python-installer
           path: /tmp/_py/installer
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          path: /tmp/_py
+      # - uses: actions/upload-artifact@v7
+      #   if: ${{ !cancelled() }}
+      #   with:
+      #     path: /tmp/_py
