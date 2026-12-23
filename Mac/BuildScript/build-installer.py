@@ -433,7 +433,7 @@ def pkg_recipes():
         ),
         dict(
             name="PythonApplicationExtras",
-            long_name="Python Application Folder Extras",
+            long_name="ReadMe, License, and Scripts",
             source="/Applications/Python %(VER)s",
             readme="""\
                 This package installs the ReadMe, License, and helper scripts.
