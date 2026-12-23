@@ -111,6 +111,7 @@ def getFullVersion():
 FW_PREFIX = ["Library", "Frameworks", "Python.framework"]
 FW_VERSION_PREFIX = "--undefined--" # initialized in parseOptions
 FW_SSL_DIRECTORY = "--undefined--" # initialized in parseOptions
+FREETHREADING = False
 
 # The directory we'll use to create the build (will be erased and recreated)
 WORKDIR = "/tmp/_py"
@@ -188,6 +189,7 @@ USAGE = textwrap.dedent("""\
     --src-dir=DIR:       Location of the Python sources (default: %(SRCDIR)r)
     --dep-target=10.n    macOS deployment target (default: %(DEPTARGET)r)
     --universal-archs=x  universal architectures (options: %(UNIVERSALOPTS)r, default: %(UNIVERSALARCHS)r)
+    --enable-freethreading  build free-threaded PythonT.framework
 """)% globals()
 
 # Dict of object file names with shared library names to check after building.
@@ -283,13 +285,13 @@ def library_recipes():
               configure_pre=[
                     '--enable-shared',
                     '--enable-threads',
-                    '--libdir=/Library/Frameworks/Python.framework/Versions/%s/lib'%(getVersion(),),
+                    '--libdir=/%s/Versions/%s/lib'%('/'.join(FW_PREFIX), getVersion(),),
               ],
               useLDFlags=False,
               buildrecipe=tweak_tcl_build,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
+                  "TCL_LIBRARY": shellQuote('/%s/Versions/%s/lib/tcl8.6'%('/'.join(FW_PREFIX), getVersion())),
                   },
               ),
           dict(
@@ -302,13 +304,13 @@ def library_recipes():
                     '--enable-aqua',
                     '--enable-shared',
                     '--enable-threads',
-                    '--libdir=/Library/Frameworks/Python.framework/Versions/%s/lib'%(getVersion(),),
+                    '--libdir=/%s/Versions/%s/lib'%('/'.join(FW_PREFIX), getVersion(),),
               ],
               useLDFlags=False,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
-                  "TK_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tk8.6'%(getVersion())),
+                  "TCL_LIBRARY": shellQuote('/%s/Versions/%s/lib/tcl8.6'%('/'.join(FW_PREFIX), getVersion())),
+                  "TK_LIBRARY": shellQuote('/%s/Versions/%s/lib/tk8.6'%('/'.join(FW_PREFIX), getVersion())),
                   },
                 ),
         ])
@@ -337,7 +339,7 @@ def library_recipes():
                   "--disable-mixed-case",
                   "--enable-overwrite",
                   "--enable-widec",
-                  f"--libdir=/Library/Frameworks/Python.framework/Versions/{getVersion()}/lib",
+                  f"--libdir=/{'/'.join(FW_PREFIX)}/Versions/{getVersion()}/lib",
                   "--sharedstatedir=/usr/com",
                   "--sysconfdir=/etc",
                   "--with-default-terminfo-dir=/usr/share/terminfo",
@@ -354,9 +356,10 @@ def library_recipes():
                   "--without-tests",
               ],
               useLDFlags=False,
-              install='make && make install DESTDIR=%s && cd %s/usr/local/lib && ln -fs ../../../Library/Frameworks/Python.framework/Versions/%s/lib/lib* .'%(
+              install='make && make install DESTDIR=%s && cd %s/usr/local/lib && ln -fs ../../../%s/Versions/%s/lib/lib* .'%(
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
+                  '/'.join(FW_PREFIX),
                   getVersion(),
                   ),
           ),
@@ -655,6 +658,7 @@ def parseOptions(args=None):
     global UNIVERSALOPTS, UNIVERSALARCHS, ARCHLIST, CC, CXX
     global FW_VERSION_PREFIX
     global FW_SSL_DIRECTORY
+    global FW_PREFIX, FREETHREADING
 
     if args is None:
         args = sys.argv[1:]
@@ -662,7 +666,7 @@ def parseOptions(args=None):
     try:
         options, args = getopt.getopt(args, '?hb:',
                 [ 'build-dir=', 'third-party=', 'sdk-path=' , 'src-dir=',
-                  'dep-target=', 'universal-archs=', 'help' ])
+                  'dep-target=', 'universal-archs=', 'enable-freethreading', 'help' ])
     except getopt.GetoptError:
         print(sys.exc_info()[1])
         sys.exit(1)
@@ -703,6 +707,10 @@ def parseOptions(args=None):
                     DEPTARGET = default_target_map.get(v, '10.5')
             else:
                 raise NotImplementedError(v)
+
+        elif k in ('--enable-freethreading',):
+            FREETHREADING = True
+            FW_PREFIX = ["Library", "Frameworks", "PythonT.framework"]
 
         else:
             raise NotImplementedError(k)
@@ -1178,10 +1186,12 @@ def buildPython():
                "%s "
                "%s "
                "%s "
+               "%s "
                "LDFLAGS='-g -L%s/libraries/usr/local/lib' "
                "CFLAGS='-g -I%s/libraries/usr/local/include' 2>&1"%(
         shellQuote(os.path.join(SRCDIR, 'configure')),
         UNIVERSALARCHS,
+        (' ', '--disable-gil --with-framework-name=PythonT ')[FREETHREADING],
         (' ', '--with-computed-gotos ')[PYTHON_3],
         (' ', '--without-ensurepip ')[PYTHON_3],
         (' ', "--with-openssl='%s/libraries/usr/local'"%(
@@ -1253,11 +1263,9 @@ def buildPython():
     print("Copying required shared libraries")
     if os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
         build_lib_dir = os.path.join(
-                WORKDIR, 'libraries', 'Library', 'Frameworks',
-                'Python.framework', 'Versions', getVersion(), 'lib')
+                WORKDIR, 'libraries', *FW_PREFIX, 'Versions', getVersion(), 'lib')
         fw_lib_dir = os.path.join(
-                WORKDIR, '_root', 'Library', 'Frameworks',
-                'Python.framework', 'Versions', getVersion(), 'lib')
+                WORKDIR, '_root', *FW_PREFIX, 'Versions', getVersion(), 'lib')
         if internalTk():
             # move Tcl and Tk pkgconfig files
             runCommand("mv %s/pkgconfig/* %s/pkgconfig"%(
@@ -1269,7 +1277,7 @@ def buildPython():
                     shellQuote(build_lib_dir),
                     shellQuote(fw_lib_dir) ))
 
-    frmDir = os.path.join(rootDir, 'Library', 'Frameworks', 'Python.framework')
+    frmDir = os.path.join(rootDir, *FW_PREFIX)
     frmDirVersioned = os.path.join(frmDir, 'Versions', version)
     path_to_lib = os.path.join(frmDirVersioned, 'lib', 'python%s'%(version,))
     # create directory for OpenSSL certificates
@@ -1403,8 +1411,7 @@ def buildPython():
 
     # Add symlinks in /usr/local/bin, using relative links
     usr_local_bin = os.path.join(rootDir, 'usr', 'local', 'bin')
-    to_framework = os.path.join('..', '..', '..', 'Library', 'Frameworks',
-            'Python.framework', 'Versions', version, 'bin')
+    to_framework = os.path.join('..', '..', '..', *FW_PREFIX, 'Versions', version, 'bin')
     if os.path.exists(usr_local_bin):
         shutil.rmtree(usr_local_bin)
     os.makedirs(usr_local_bin)
@@ -1749,6 +1756,9 @@ def main():
 
     # Now build python itself
     buildPython()
+
+    if FREETHREADING:
+        return
 
     # And then build the documentation
     # Remove the Deployment Target from the shell
