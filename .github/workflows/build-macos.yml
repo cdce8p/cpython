@@ -30,6 +30,16 @@ jobs:
             --universal-archs=arm64 \
             --dep-target=11.0 \
             --enable-freethreading
+      - name: Archive intermediate build outputs
+        run: |
+          tar -czf /tmp/intermediate-macos.tar.gz \
+            -C /tmp/_py/installer Python.mpkg \
+            -C /tmp/_py_ft _root/Library/Frameworks/PythonT.framework _root/usr/local/bin
+      - name: Upload intermediate build outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-macos-intermediate
+          path: /tmp/intermediate-macos.tar.gz
       - name: Build flat pkg
         run: |
           python3.15 Mac/BuildScript/build_flat_pkg.py \
