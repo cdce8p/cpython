@@ -1191,7 +1191,6 @@ def buildPython():
         shellQuote(os.path.join(SRCDIR, 'configure')),
         (' ', '--enable-universalsdk=/ --with-universal-archs=%s'%(
                             UNIVERSALARCHS,))[len(ARCHLIST) > 1],
-        UNIVERSALARCHS,
         (' ', '--disable-gil --with-framework-name=PythonT ')[FREETHREADING],
         (' ', '--with-computed-gotos ')[PYTHON_3],
         (' ', '--without-ensurepip ')[PYTHON_3],
