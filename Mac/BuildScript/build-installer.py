@@ -1178,7 +1178,7 @@ def buildPython():
     print("Running configure...")
     print(" NOTE: --with-mimalloc=no pending resolution of weak linking issues")
     runCommand("%s -C --enable-framework %s "
-               "--with-mimalloc=no "
+               "%s "
                "%s "
                "%s "
                "%s "
@@ -1191,6 +1191,7 @@ def buildPython():
         shellQuote(os.path.join(SRCDIR, 'configure')),
         (' ', '--enable-universalsdk=/ --with-universal-archs=%s'%(
                             UNIVERSALARCHS,))[len(ARCHLIST) > 1],
+        ('--with-mimalloc=no', '--with-mimalloc')[FREETHREADING],
         (' ', '--disable-gil --with-framework-name=PythonT ')[FREETHREADING],
         (' ', '--with-computed-gotos ')[PYTHON_3],
         (' ', '--without-ensurepip ')[PYTHON_3],
