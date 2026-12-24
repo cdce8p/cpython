@@ -1255,11 +1255,12 @@ def buildPython():
     print("Running " + make_cmd)
     runCommand(make_cmd)
 
-    apps_dir = os.path.join(rootDir, 'Applications', 'Python %s' % (version,))
-    gui_apps_dir = os.path.join(rootDir, 'gui-apps')
-    os.makedirs(gui_apps_dir)
-    for app in ('IDLE.app', 'Python Launcher.app'):
-        shutil.move(os.path.join(apps_dir, app), os.path.join(gui_apps_dir, app))
+    if not FREETHREADING:
+        apps_dir = os.path.join(rootDir, 'Applications', 'Python %s' % (version,))
+        gui_apps_dir = os.path.join(rootDir, 'gui-apps')
+        os.makedirs(gui_apps_dir)
+        for app in ('IDLE.app', 'Python Launcher.app'):
+            shutil.move(os.path.join(apps_dir, app), os.path.join(gui_apps_dir, app))
 
     print("Copying required shared libraries")
     if os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
