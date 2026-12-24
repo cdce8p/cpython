@@ -213,7 +213,7 @@ def main() -> None:
         if ft_result is not None:
             ft_pkg, ft_id, ft_title, ft_desc = ft_result
             flat_pkgs.append(ft_pkg)
-            pkg_meta[ft_id] = (ft_title, ft_desc, False, False)
+            pkg_meta[ft_id] = (ft_title, ft_desc, False, True)
 
     dist_xml = out_dir / "Distribution.xml"
     synth_cmd = ["productbuild", "--synthesize"]
