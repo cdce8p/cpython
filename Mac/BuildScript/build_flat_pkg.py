@@ -32,6 +32,7 @@ def run_pkgbuild(
         cmd = [
             "pkgbuild",
             "--root", str(root),
+            "--min-os-version", "10.15",
             "--compression", "latest",
             "--component-plist", str(plist_path),
             "--identifier", pkg_id,
