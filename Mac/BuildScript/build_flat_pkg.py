@@ -82,9 +82,12 @@ def build_freethreaded_pkg(
 
     title = "Free-threaded Python"
     desc = (
-        "This package installs an experimental free-threaded build of Python "
-        "(with the Global Interpreter Lock disabled) into PythonT.framework "
-        f"along with python{ver}t command-line links."
+        "This optional package installs a free-threaded Python framework, "
+        "including a separate Python interpreter capable of running without "
+        "the global interpreter lock. It is installed independently of the "
+        "normal interpreter and includes its own standard library and "
+        "site-packages. See the installer ReadMe and the release notice for "
+        "more information."
     )
     return flat_pkg, pkg_id, title, desc
 
