@@ -285,13 +285,13 @@ def library_recipes():
               configure_pre=[
                     '--enable-shared',
                     '--enable-threads',
-                    '--libdir=/%s/Versions/%s/lib'%('/'.join(FW_PREFIX), getVersion(),),
+                    '--libdir=/Library/Frameworks/Python.framework/Versions/%s/lib'%(getVersion(),),
               ],
               useLDFlags=False,
               buildrecipe=tweak_tcl_build,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/%s/Versions/%s/lib/tcl8.6'%('/'.join(FW_PREFIX), getVersion())),
+                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
                   },
               ),
           dict(
@@ -304,13 +304,13 @@ def library_recipes():
                     '--enable-aqua',
                     '--enable-shared',
                     '--enable-threads',
-                    '--libdir=/%s/Versions/%s/lib'%('/'.join(FW_PREFIX), getVersion(),),
+                    '--libdir=/Library/Frameworks/Python.framework/Versions/%s/lib'%(getVersion(),),
               ],
               useLDFlags=False,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/%s/Versions/%s/lib/tcl8.6'%('/'.join(FW_PREFIX), getVersion())),
-                  "TK_LIBRARY": shellQuote('/%s/Versions/%s/lib/tk8.6'%('/'.join(FW_PREFIX), getVersion())),
+                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
+                  "TK_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tk8.6'%(getVersion())),
                   },
                 ),
         ])
@@ -339,7 +339,7 @@ def library_recipes():
                   "--disable-mixed-case",
                   "--enable-overwrite",
                   "--enable-widec",
-                  f"--libdir=/{'/'.join(FW_PREFIX)}/Versions/{getVersion()}/lib",
+                  f"--libdir=/Library/Frameworks/Python.framework/Versions/{getVersion()}/lib",
                   "--sharedstatedir=/usr/com",
                   "--sysconfdir=/etc",
                   "--with-default-terminfo-dir=/usr/share/terminfo",
@@ -356,7 +356,7 @@ def library_recipes():
                   "--without-tests",
               ],
               useLDFlags=False,
-              install='make && make install DESTDIR=%s && cd %s/usr/local/lib && ln -fs ../../../%s/Versions/%s/lib/lib* .'%(
+              install='make && make install DESTDIR=%s && cd %s/usr/local/lib && ln -fs ../../../Library/Frameworks/Python.framework/Versions/%s/lib/lib* .'%(
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
                   '/'.join(FW_PREFIX),
@@ -1263,11 +1263,13 @@ def buildPython():
             shutil.move(os.path.join(apps_dir, app), os.path.join(gui_apps_dir, app))
 
     print("Copying required shared libraries")
-    if os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
+    if not FREETHREADING and os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
         build_lib_dir = os.path.join(
-                WORKDIR, 'libraries', *FW_PREFIX, 'Versions', getVersion(), 'lib')
+                WORKDIR, 'libraries', 'Library', 'Frameworks',
+                'Python.framework', 'Versions', getVersion(), 'lib')
         fw_lib_dir = os.path.join(
-                WORKDIR, '_root', *FW_PREFIX, 'Versions', getVersion(), 'lib')
+                WORKDIR, '_root', 'Library', 'Frameworks',
+                'Python.framework', 'Versions', getVersion(), 'lib')
         if internalTk():
             # move Tcl and Tk pkgconfig files
             runCommand("mv %s/pkgconfig/* %s/pkgconfig"%(
@@ -1755,7 +1757,8 @@ def main():
     os.environ['LC_ALL'] = 'C'
 
     # Then build third-party libraries such as sleepycat DB4.
-    buildLibraries()
+    if not os.path.exists(os.path.join(WORKDIR, 'libraries')):
+        buildLibraries()
 
     # Now build python itself
     buildPython()

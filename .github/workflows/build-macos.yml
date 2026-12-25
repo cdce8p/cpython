@@ -24,6 +24,8 @@ jobs:
             --dep-target=11.0
       - name: Build free-threaded Python (arm64)
         run: |
+          mkdir -p /tmp/_py_ft
+          cp -Rp /tmp/_py/libraries /tmp/_py_ft/libraries
           cd Mac/BuildScript/
           SDK_TOOLS_BIN="$(dirname "$(which python3.15)")" python3.15 build-installer.py \
             --build-dir=/tmp/_py_ft \
