@@ -45,6 +45,12 @@ def run_pkgbuild(
         subprocess.run(cmd, check=True)
 
 
+def strip_pyc(root: Path) -> None:
+    """Remove precompiled .pyc files (postinstall scripts regenerate them)."""
+    for pyc in root.rglob("*.pyc"):
+        pyc.unlink()
+
+
 def build_freethreaded_pkg(
     ft_root: Path,
     ver: str,
@@ -68,8 +74,7 @@ def build_freethreaded_pkg(
         doc_dir = ver_dir / "share/doc"
         if doc_dir.exists():
             shutil.rmtree(doc_dir)
-        for pyc in ver_dir.rglob("*.pyc"):
-            pyc.unlink()
+        strip_pyc(ver_dir)
 
         ft_bin = ft_root / "usr/local/bin"
         if ft_bin.is_dir():
@@ -79,12 +84,26 @@ def build_freethreaded_pkg(
                 if f"{ver}t" in item.name or item.name in ("python3t", "python3t-config"):
                     shutil.copy2(item, dest_bin / item.name, follow_symlinks=False)
 
+        template_path = Path(__file__).resolve().parent / "scripts/postflight.framework"
+        script_text = (
+            template_path.read_text(encoding="utf-8")
+            .replace("@PYVER@", ver)
+            .replace("Python.framework", "PythonT.framework")
+            .replace(f"python{ver}", f"python{ver}t")
+        )
+        scripts_dir = Path(tmp) / "scripts"
+        scripts_dir.mkdir()
+        postinstall = scripts_dir / "postinstall"
+        postinstall.write_text(script_text, encoding="utf-8")
+        postinstall.chmod(0o755)
+
         run_pkgbuild(
             root=root,
             pkg_id=pkg_id,
             version=full_ver,
             install_location="/",
             out_pkg=flat_pkg,
+            scripts_dir=scripts_dir,
         )
 
     title = "Free-threaded Python"
@@ -198,6 +217,9 @@ def main() -> None:
                 cwd=str(target),
                 check=True,
             )
+
+            if "PythonFramework" in pkg_id:
+                strip_pyc(target)
 
             scripts_dir: Path | None = None
             res_dir = pkg / "Contents/Resources"
