@@ -359,7 +359,6 @@ def library_recipes():
               install='make && make install DESTDIR=%s && cd %s/usr/local/lib && ln -fs ../../../Library/Frameworks/Python.framework/Versions/%s/lib/lib* .'%(
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
                   shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  '/'.join(FW_PREFIX),
                   getVersion(),
                   ),
           ),
