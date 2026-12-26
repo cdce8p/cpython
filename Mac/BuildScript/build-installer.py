@@ -877,8 +877,8 @@ def build_universal_openssl(basedir, archList):
             "no-ssl3",
             # "enable-unit-test",
             "shared",
-            "--prefix=%s"%os.path.join("/", *FW_VERSION_PREFIX),
-            "--openssldir=%s"%os.path.join("/", *FW_SSL_DIRECTORY),
+            "--prefix=/Library/Frameworks/Python.framework/Versions/%s"%getVersion(),
+            "--openssldir=/Library/Frameworks/Python.framework/Versions/%s/etc/openssl"%getVersion(),
         ]
         if no_asm:
             configure_opts.append("no-asm")
@@ -906,7 +906,7 @@ def build_universal_openssl(basedir, archList):
         # the build will install into this framework..
         # This is to ensure that the resulting shared libs have
         # the desired real install paths built into them.
-        archbasefw = os.path.join(archbase, *FW_VERSION_PREFIX)
+        archbasefw = os.path.join(archbase, "Library", "Frameworks", "Python.framework", "Versions", getVersion())
 
         # build one architecture
         os.chdir(archsrc)
@@ -915,7 +915,7 @@ def build_universal_openssl(basedir, archList):
         archbasefws.append(archbasefw)
 
     # copy arch-independent files from last build into the basedir framework
-    basefw = os.path.join(basedir, *FW_VERSION_PREFIX)
+    basefw = os.path.join(basedir, "Library", "Frameworks", "Python.framework", "Versions", getVersion())
     shutil.copytree(
             os.path.join(archbasefw, "include", "openssl"),
             os.path.join(basefw, "include", "openssl")
@@ -953,7 +953,7 @@ def build_universal_openssl(basedir, archList):
     # into the Python build so that setup.py can find them while building
     # and the versioned links so that the setup.py post-build import test
     # does not fail.
-    relative_path = os.path.join("..", "..", "..", *FW_VERSION_PREFIX)
+    relative_path = os.path.join("..", "..", "..", "Library", "Frameworks", "Python.framework", "Versions", getVersion())
     for fn in [
             ["include", "openssl"],
             ["lib", libcrypto],
@@ -1750,8 +1750,12 @@ def main():
     os.environ['CXX'] = CXX
 
     if os.path.exists(WORKDIR):
-        shutil.rmtree(WORKDIR)
-    os.mkdir(WORKDIR)
+        for entry in os.listdir(WORKDIR):
+            if entry != 'libraries':
+                p = os.path.join(WORKDIR, entry)
+                shutil.rmtree(p) if os.path.isdir(p) else os.unlink(p)
+    else:
+        os.mkdir(WORKDIR)
 
     os.environ['LC_ALL'] = 'C'
 
