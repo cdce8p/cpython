@@ -64,6 +64,13 @@ def build_freethreaded_pkg(
         root = Path(tmp) / "root"
         shutil.copytree(ft_fw, root / "Library/Frameworks/PythonT.framework", symlinks=True)
 
+        ver_dir = root / f"Library/Frameworks/PythonT.framework/Versions/{ver}"
+        doc_dir = ver_dir / "share/doc"
+        if doc_dir.exists():
+            shutil.rmtree(doc_dir)
+        for pyc in ver_dir.rglob("*.pyc"):
+            pyc.unlink()
+
         ft_bin = ft_root / "usr/local/bin"
         if ft_bin.is_dir():
             dest_bin = root / "usr/local/bin"
