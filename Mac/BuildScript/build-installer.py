@@ -121,6 +121,7 @@ DEPSRC = os.path.join(WORKDIR, 'third-party')
 DEPSRC = os.path.expanduser('~/Universal/other-sources')
 
 universal_opts_map = { 'universal2': ('arm64', 'x86_64'),
+                       'arm64': ('arm64',),
                        '32-bit': ('i386', 'ppc',),
                        '64-bit': ('x86_64', 'ppc64',),
                        'intel':  ('i386', 'x86_64'),
@@ -130,6 +131,7 @@ universal_opts_map = { 'universal2': ('arm64', 'x86_64'),
                        'all':    ('i386', 'ppc', 'x86_64', 'ppc64',) }
 default_target_map = {
         'universal2': '10.9',
+        'arm64': '11.0',
         '64-bit': '10.5',
         '3-way': '10.5',
         'intel': '10.5',
@@ -1167,9 +1169,8 @@ def buildPython():
 
     print("Running configure...")
     print(" NOTE: --with-mimalloc=no pending resolution of weak linking issues")
-    runCommand("%s -C --enable-framework --enable-universalsdk=/ "
+    runCommand("%s -C --enable-framework %s "
                "--with-mimalloc=no "
-               "--with-universal-archs=%s "
                "%s "
                "%s "
                "%s "
@@ -1179,7 +1180,8 @@ def buildPython():
                "LDFLAGS='-g -L%s/libraries/usr/local/lib' "
                "CFLAGS='-g -I%s/libraries/usr/local/include' 2>&1"%(
         shellQuote(os.path.join(SRCDIR, 'configure')),
-        UNIVERSALARCHS,
+        (' ', '--enable-universalsdk=/ --with-universal-archs=%s'%(
+                            UNIVERSALARCHS,))[len(ARCHLIST) > 1],
         (' ', '--with-computed-gotos ')[PYTHON_3],
         (' ', '--without-ensurepip ')[PYTHON_3],
         (' ', "--with-openssl='%s/libraries/usr/local'"%(
