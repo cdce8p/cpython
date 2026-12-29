@@ -1,0 +1,48 @@
+name: Build macOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build macOS Installer
+    runs-on: macos-26
+    env:
+      FORCE_COLOR: 1
+      UNIVERSAL_ARCHS: arm64
+      DEP_TARGET: "11.0"
+      PY_BUILD_DIR: /tmp/_py
+      PY_FT_BUILD_DIR: /tmp/_py_ft
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: 3.15
+      - name: Build standard Python (${{ env.UNIVERSAL_ARCHS }})
+        run: |
+          mkdir -p ~/Universal/other-sources
+          cd Mac/BuildScript/
+          SDK_TOOLS_BIN="$(dirname "$(which python3.15)")" python3.15 build-installer.py \
+            --build-dir="$PY_BUILD_DIR" \
+            --universal-archs="$UNIVERSAL_ARCHS" \
+            --dep-target="$DEP_TARGET"
+      - name: Build free-threaded Python (${{ env.UNIVERSAL_ARCHS }})
+        run: |
+          cd Mac/BuildScript/
+          SDK_TOOLS_BIN="$(dirname "$(which python3.15)")" python3.15 build-installer.py \
+            --build-dir="$PY_FT_BUILD_DIR" \
+            --universal-archs="$UNIVERSAL_ARCHS" \
+            --dep-target="$DEP_TARGET" \
+            --enable-freethreading
+      - name: Build flat pkg
+        run: |
+          python3.15 Mac/BuildScript/build_flat_pkg.py \
+            --mpkg="$PY_BUILD_DIR/installer/Python.mpkg" \
+            --ft-root="$PY_FT_BUILD_DIR/_root" \
+            --out-dir=out \
+            --min-os-version="$DEP_TARGET"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-macos-pkg
+          path: out/python-*-macos11.pkg
