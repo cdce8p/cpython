@@ -724,7 +724,9 @@ def parseOptions(args=None):
 
     CC, CXX = getTargetCompilers()
 
-    FW_VERSION_PREFIX = FW_PREFIX[:] + ["Versions", getVersion()]
+    # Version prefix used for static linking - use standard Python.
+    # No need to recompile libraries for free-threaded Python.
+    FW_VERSION_PREFIX = ["Library", "Frameworks", "Python.framework", "Versions", getVersion()]
     FW_SSL_DIRECTORY = FW_VERSION_PREFIX[:] + ["etc", "openssl"]
 
     print("-- Settings:")
