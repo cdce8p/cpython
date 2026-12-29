@@ -111,6 +111,7 @@ def getFullVersion():
 FW_PREFIX = ["Library", "Frameworks", "Python.framework"]
 FW_VERSION_PREFIX = "--undefined--" # initialized in parseOptions
 FW_SSL_DIRECTORY = "--undefined--" # initialized in parseOptions
+TCL_TK_VER_SHORT = "--undefined--" # initialized in library_recipes
 
 # The directory we'll use to create the build (will be erased and recreated)
 WORKDIR = "/tmp/_py"
@@ -240,6 +241,7 @@ THIRD_PARTY_LIBS = []
 #   [The recipes are defined here for convenience but instantiated later after
 #    command line options have been processed.]
 def library_recipes():
+    global TCL_TK_VER_SHORT
     result = []
 
     # Since Apple removed the header files for the deprecated system
@@ -272,6 +274,8 @@ def library_recipes():
             tk_checksum='89034276e316d4b0df9c94f3e7437e574d574751fc74880fc8bf0fffed69c629'
             tk_patches = []
 
+        TCL_TK_VER_SHORT = ".".join(tcl_tk_ver.split(".", maxsplit=2)[:2])
+
 
         base_url = "https://prdownloads.sourceforge.net/tcl/{what}{version}-src.tar.gz"
         result.extend([
@@ -289,7 +293,7 @@ def library_recipes():
               buildrecipe=tweak_tcl_build,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
+                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl%s'%(getVersion(), TCL_TK_VER_SHORT)),
                   },
               ),
           dict(
@@ -307,8 +311,8 @@ def library_recipes():
               useLDFlags=False,
               install='make TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s && make install TCL_LIBRARY=%(TCL_LIBRARY)s TK_LIBRARY=%(TK_LIBRARY)s DESTDIR=%(DESTDIR)s'%{
                   "DESTDIR": shellQuote(os.path.join(WORKDIR, 'libraries')),
-                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl8.6'%(getVersion())),
-                  "TK_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tk8.6'%(getVersion())),
+                  "TCL_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tcl%s'%(getVersion(), TCL_TK_VER_SHORT)),
+                  "TK_LIBRARY": shellQuote('/Library/Frameworks/Python.framework/Versions/%s/lib/tk%s'%(getVersion(), TCL_TK_VER_SHORT)),
                   },
                 ),
         ])
@@ -1189,8 +1193,11 @@ def buildPython():
         (' ', "--enable-optimizations --with-lto")[compilerCanOptimize()],
         (' ', "TCLTK_CFLAGS='-I%s/libraries/usr/local/include'"%(
                             shellQuote(WORKDIR)[1:-1],))[internalTk()],
-        (' ', "TCLTK_LIBS='-L%s/libraries/usr/local/lib -ltcl8.6 -ltk8.6'"%(
-                            shellQuote(WORKDIR)[1:-1],))[internalTk()],
+        (' ', "TCLTK_LIBS='-L%s/libraries/usr/local/lib -ltcl%s -l%s%s'"%(
+                            shellQuote(WORKDIR)[1:-1],
+                            TCL_TK_VER_SHORT,
+                            'tk' if useOldTk() else 'tcl9tk',
+                            TCL_TK_VER_SHORT))[internalTk()],
         shellQuote(WORKDIR)[1:-1],
         shellQuote(WORKDIR)[1:-1]))
 
