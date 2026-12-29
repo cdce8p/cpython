@@ -112,6 +112,7 @@ FW_PREFIX = ["Library", "Frameworks", "Python.framework"]
 FW_VERSION_PREFIX = "--undefined--" # initialized in parseOptions
 FW_SSL_DIRECTORY = "--undefined--" # initialized in parseOptions
 TCL_TK_VER_SHORT = "--undefined--" # initialized in library_recipes
+FREETHREADING = False
 
 # The directory we'll use to create the build (will be erased and recreated)
 WORKDIR = "/tmp/_py"
@@ -189,6 +190,7 @@ USAGE = textwrap.dedent("""\
     --src-dir=DIR:       Location of the Python sources (default: %(SRCDIR)r)
     --dep-target=10.n    macOS deployment target (default: %(DEPTARGET)r)
     --universal-archs=x  universal architectures (options: %(UNIVERSALOPTS)r, default: %(UNIVERSALARCHS)r)
+    --enable-freethreading  build free-threaded PythonT.framework
 """)% globals()
 
 # Dict of object file names with shared library names to check after building.
@@ -659,6 +661,7 @@ def parseOptions(args=None):
     global UNIVERSALOPTS, UNIVERSALARCHS, ARCHLIST, CC, CXX
     global FW_VERSION_PREFIX
     global FW_SSL_DIRECTORY
+    global FW_PREFIX, FREETHREADING
 
     if args is None:
         args = sys.argv[1:]
@@ -666,7 +669,7 @@ def parseOptions(args=None):
     try:
         options, args = getopt.getopt(args, '?hb:',
                 [ 'build-dir=', 'third-party=', 'sdk-path=' , 'src-dir=',
-                  'dep-target=', 'universal-archs=', 'help' ])
+                  'dep-target=', 'universal-archs=', 'enable-freethreading', 'help' ])
     except getopt.GetoptError:
         print(sys.exc_info()[1])
         sys.exit(1)
@@ -707,6 +710,10 @@ def parseOptions(args=None):
                     DEPTARGET = default_target_map.get(v, '10.5')
             else:
                 raise NotImplementedError(v)
+
+        elif k in ('--enable-freethreading',):
+            FREETHREADING = True
+            FW_PREFIX = ["Library", "Frameworks", "PythonT.framework"]
 
         else:
             raise NotImplementedError(k)
@@ -1174,7 +1181,8 @@ def buildPython():
     print("Running configure...")
     print(" NOTE: --with-mimalloc=no pending resolution of weak linking issues")
     runCommand("%s -C --enable-framework %s "
-               "--with-mimalloc=no "
+               "%s "
+               "%s "
                "%s "
                "%s "
                "%s "
@@ -1186,6 +1194,8 @@ def buildPython():
         shellQuote(os.path.join(SRCDIR, 'configure')),
         (' ', '--enable-universalsdk=/ --with-universal-archs=%s'%(
                             UNIVERSALARCHS,))[len(ARCHLIST) > 1],
+        ('--with-mimalloc=no', '--with-mimalloc')[FREETHREADING],
+        (' ', '--disable-gil --with-framework-name=PythonT')[FREETHREADING],
         (' ', '--with-computed-gotos ')[PYTHON_3],
         (' ', '--without-ensurepip ')[PYTHON_3],
         (' ', "--with-openssl='%s/libraries/usr/local'"%(
@@ -1251,14 +1261,15 @@ def buildPython():
     print("Running " + make_cmd)
     runCommand(make_cmd)
 
-    apps_dir = os.path.join(rootDir, 'Applications', 'Python %s' % (version,))
-    gui_apps_dir = os.path.join(rootDir, 'gui-apps')
-    os.makedirs(gui_apps_dir)
-    for app in ('IDLE.app', 'Python Launcher.app'):
-        shutil.move(os.path.join(apps_dir, app), os.path.join(gui_apps_dir, app))
+    if not FREETHREADING:
+        apps_dir = os.path.join(rootDir, 'Applications', 'Python %s' % (version,))
+        gui_apps_dir = os.path.join(rootDir, 'gui-apps')
+        os.makedirs(gui_apps_dir)
+        for app in ('IDLE.app', 'Python Launcher.app'):
+            shutil.move(os.path.join(apps_dir, app), os.path.join(gui_apps_dir, app))
 
     print("Copying required shared libraries")
-    if os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
+    if not FREETHREADING and os.path.exists(os.path.join(WORKDIR, 'libraries', 'Library')):
         build_lib_dir = os.path.join(
                 WORKDIR, 'libraries', 'Library', 'Frameworks',
                 'Python.framework', 'Versions', getVersion(), 'lib')
@@ -1276,9 +1287,10 @@ def buildPython():
                     shellQuote(build_lib_dir),
                     shellQuote(fw_lib_dir) ))
 
-    frmDir = os.path.join(rootDir, 'Library', 'Frameworks', 'Python.framework')
+    frmDir = os.path.join(rootDir, *FW_PREFIX)
     frmDirVersioned = os.path.join(frmDir, 'Versions', version)
-    path_to_lib = os.path.join(frmDirVersioned, 'lib', 'python%s'%(version,))
+    abi = 't' if FREETHREADING else ''
+    path_to_lib = os.path.join(frmDirVersioned, 'lib', 'python%s%s'%(version, abi))
     # create directory for OpenSSL certificates
     sslDir = os.path.join(frmDirVersioned, 'etc', 'openssl')
     os.makedirs(sslDir)
@@ -1410,8 +1422,7 @@ def buildPython():
 
     # Add symlinks in /usr/local/bin, using relative links
     usr_local_bin = os.path.join(rootDir, 'usr', 'local', 'bin')
-    to_framework = os.path.join('..', '..', '..', 'Library', 'Frameworks',
-            'Python.framework', 'Versions', version, 'bin')
+    to_framework = os.path.join('..', '..', '..', *FW_PREFIX, 'Versions', version, 'bin')
     if os.path.exists(usr_local_bin):
         shutil.rmtree(usr_local_bin)
     os.makedirs(usr_local_bin)
@@ -1756,6 +1767,9 @@ def main():
 
     # Now build python itself
     buildPython()
+
+    if FREETHREADING:
+        return
 
     # And then build the documentation
     # Remove the Deployment Target from the shell
